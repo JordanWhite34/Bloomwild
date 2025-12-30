@@ -1,0 +1,37 @@
+"""Split the anatomical profile meshes at meaningful articulation seams."""
+from pathlib import Path
+p=Path(__file__).parent/'source/render/animal.ts'
+s=p.read_text()
+def before(needle,tag,count=1):
+ global s
+ assert needle in s,needle
+ s=s.replace(needle, 'f.label='+tag+'\n    '+needle,count)
+s=s.replace("function skullDetail(", "export function skullDetail(").replace('function dorsal(', 'export function dorsal(').replace('function tailEnd(', 'export function tailEnd(').replace('function legs(', 'export function legs(')
+before('const socket:V',"'socket'")
+before('f.joint=EYES',"'irises'")
+before('const pupil=g.pupil===',"'pupil'")
+before('const row:Rib[]=[],lid:',"'lids'")
+before('const browStart=f.count',"'brows'")
+before('f.stem([[s*.235,-.018',"'cheeks'")
+before('const a=s*(.031+.039*i)',"'nosebridge'")
+before('const jaw=g.jaw',"'jaw'")
+before('if(wide){',"'tusk'")
+before("const toothCount=far", "'teeth'")
+before("const seam:Rib[]", "'lips'")
+before("if(!far&&mouth!=='beak'&&g.whiskers", "'whiskers'")
+before("if(mouth==='beak'){", "'nose'")
+before("const root:V=[s*.226", "'ear'+i")
+before("if(crown==='frills'){", "'crown'")
+before("if(g.quills>.07){", "'nape'")
+before("const begin=f.count\n    const paw", "'paw'+i")
+before("const off=j*(web?", "'pad'+i")
+before("f.stem([[0,.066,.223", "'claw'+i")
+before("for(let n=0;n<3;n++){", "'pad'+i")
+before("if(long||r.biped){","'pad'+i")
+before("const root:V=pointOn", "'wing'+i")
+before("const size=rand(.117,.317)", "'quill'")
+s=s.replace('function membrane(', 'export function membrane(')
+p.write_text(s)
+p=p.with_name('forms.ts')
+s=p.read_text().replace('  detail=1','  detail=1\n  label=""\n  labels:string[]=[]').replace('this.pos.push(x,y,z)','this.labels.push(this.label)\n    this.pos.push(x,y,z)')
+p.write_text(s)

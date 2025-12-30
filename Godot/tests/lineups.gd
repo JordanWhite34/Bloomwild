@@ -1,0 +1,87 @@
+extends "res://tests/joints.gd"
+const Templates=preload("res://simulation/templates.gd")
+const Sculpt=preload("res://actors/sculpt.gd")
+const Archive=preload("res://simulation/archive.gd")
+
+func _ready():
+    graphics=DisplayServer.get_name()!="headless"
+    e=Editor.new()
+    add_child(e)
+    var root=Archive.World.new()
+    var discovered=["leviathan","puffle","cinder","mippit","pipkin","drifter"]
+    e.lineups.discovered=discovered
+    e.setup(root.player,1)
+    e.s.stopped=true
+    var lab=e.w
+    var table=e.lineups
+    assert(lab.owned.has("bare") and root.player.dna==30)
+    var initial=lab.draft.duplicate(true)
+    e.act("browse_forms")
+    assert(e.modal=="frames")
+    await capture("gallery")
+    e.act("forms:right")
+    await capture("gallery-two")
+    e.act("forms:wild")
+    assert(table.selected==discovered[0] or table.selected in discovered)
+    e.act("forms:solstice")
+    assert(table.selected!="solstice")
+    e.act("forms:leviathan")
+    await capture("gallery-wild")
+    e.act("forms:shape")
+    assert(lab.draft.cranium=="flat" and lab.draft.vision=="four")
+    assert(lab.draft.form.coat==initial.form.coat and lab.draft.form.mouth==initial.form.mouth)
+    assert(lab.moniker==root.player.name and lab.price==0)
+    assert(lab.draft.decorations.is_empty())
+    assert(e.modal=="")
+    e.act("undo")
+    assert(not lab.is_dirty)
+    e.act("browse_forms")
+    e.act("forms:littoral")
+    e.act("forms:apply")
+    await capture("gallery-viper")
+    assert(Parts.Joints.groupless(lab.draft))
+    assert(root.evolve(lab.draft,root.player.name))
+    assert(root.player.dna==30 and root.p.mutations==0 and root.form.crown=="bare")
+    var traveler=Archive.unpack(JSON.parse_string(JSON.stringify(Archive.pack(root))))
+    assert(Parts.Joints.groupless(traveler.player.model))
+    assert(traveler.player.model.caudal=="rudder")
+    var at=traveler.player.pos
+    for j in 18:traveler.update(.032,Vector2.UP)
+    assert(traveler.player.pos.distance_to(at)>.81)
+    e.act("browse_forms")
+    e.act("forms:right")
+    e.act("forms:piper")
+    e.act("forms:apply")
+    assert(lab.price==12 and lab.restriction=="")
+    assert(root.evolve(lab.draft,lab.moniker))
+    assert(root.player.dna==18 and root.p.mutations==1 and root.form.mouth=="beak")
+    var price=lab.price
+    e.act("browse_forms")
+    e.act("forms:right")
+    e.act("forms:horn")
+    e.act("forms:apply")
+    await capture("gallery-mantis")
+    assert(lab.price>price and "six" in lab.locked)
+    assert(not root.evolve(lab.draft,root.player.name))
+    assert(root.player.dna==18 and root.form.mouth=="beak")
+    lab.revert_locked()
+    assert(lab.restriction.is_empty())
+    var tested=0
+    var part=Design.ornament("talon",true,0)
+    part.zone="foot2"
+    lab.draft.decorations.append(part)
+    for id in Templates.profiles()+Wild.book.bestiary.keys():
+        var full=Templates.sculpt(id)
+        var borrowed=Templates.shape_only(id,lab.draft)
+        assert(full and borrowed)
+        assert(Templates.caption(id) and Templates.name_of(id))
+        assert(ResourceLoader.exists("res://assets/plates/"+Templates.plate(id)+".webp"))
+        assert(borrowed.decorations.size()==1 and borrowed.decorations[0].type=="talon")
+        assert(Templates.cost(borrowed,lab)[0]==6)
+        for version in [full,borrowed]:
+            var mesh=Sculpt.new().run(version,2)
+            assert(mesh.verts>400 and mesh.polys>200)
+            assert(mesh.mesh.get_aabb().size.is_finite())
+            tested+=1
+    print("Lineup ",tested," body plans, 0 failures")
+    get_tree().quit()

@@ -1,0 +1,51 @@
+extends "res://tests/pilot.gd"
+
+func flight():
+    await entered_world
+    manual_mode=true
+    tick(.01)
+    key(KEY_ESCAPE)
+    await get_tree().process_frame
+    hit_key(panels,"options")
+    await snap("listen")
+    hit_key(panels,"album")
+    tick(.13)
+    await snap("album")
+    check("album mode",page=="album" and audio_mix.player_mode and audio_mix.album_track==0)
+    check("soundtrack stream",audio_mix.solo.stream and audio_mix.solo.playing)
+    key(KEY_SPACE)
+    check("pause playback",audio_mix.hold and audio_mix.solo.stream_paused)
+    key(KEY_SPACE)
+    key(KEY_LEFT)
+    check("wrap left",audio_mix.album_track==audio_mix.Album.CUES.size()-1)
+    hit_key(panels,"transport:1")
+    check("wrap right",audio_mix.album_track==0)
+    hit_key(panels,"listen:5")
+    tick(.13)
+    await snap("forge")
+    check("editor theme",audio_mix.solo.stream==audio_mix.tracks.forge.stream)
+    hit_key(panels,"slider:position")
+    tick(.13)
+    await snap("seeking")
+    check("seek",absf(audio_mix.solo.get_playback_position()-46)<9.)
+    key(KEY_ESCAPE)
+    for i in 15:tick(.054)
+    await get_tree().process_frame
+    check("close player",page=="options" and not audio_mix.solo.playing and not audio_mix.player_mode)
+    check("live score returns",audio_mix.tracks.vale.playing and not audio_mix.tracks.vale.stream_paused)
+    hit_key(panels,"licenses")
+    await snap("credits")
+    check("engine license",page=="licenses" and panels.row_max>1700)
+    key(KEY_PAGEDOWN)
+    check("license scroll",panels.top==17)
+    for i in 6:
+        key(KEY_RIGHT)
+        await get_tree().process_frame
+        check("read notice "+str(i+1),panels.license_page==i+1 and panels.license_text[i+1].size()>3)
+    key(KEY_LEFT)
+    await snap("credits-type")
+    key(KEY_ESCAPE)
+    key(KEY_ESCAPE)
+    key(KEY_ESCAPE)
+    check("play",page=="")
+    await shutdown_test()
