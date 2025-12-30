@@ -1,0 +1,25 @@
+{
+ "kinds": [
+  "amber",
+  "arch",
+  "bottle",
+  "crags",
+  "fan",
+  "honey",
+  "mistwood",
+  "mooncap",
+  "mossdrake",
+  "pearl",
+  "redvault",
+  "reedfan",
+  "ribbon",
+  "rimepine",
+  "rosewood",
+  "sough",
+  "spire",
+  "starTree",
+  "windthorn"
+ ],
+ "trees": 52884,
+ "obstacles": 52720
+}
