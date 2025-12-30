@@ -1,0 +1,11 @@
+.godot/
+node_modules/
+__pycache__/
+*.py[cod]
+*.blend[0-9]
+.DS_Store
+/build/
+.env
+.env.*
+*.pem
+*.key

@@ -1,0 +1,10 @@
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.cage filter=lfs diff=lfs merge=lfs -text
+*.pose filter=lfs diff=lfs merge=lfs -text
+*.flat filter=lfs diff=lfs merge=lfs -text
+Godot/art/highlands/relief.dat filter=lfs diff=lfs merge=lfs -text
+Godot/art/population/tallow_0_relative1.res filter=lfs diff=lfs merge=lfs -text
+Godot/art/population/tor_0_relative1.res filter=lfs diff=lfs merge=lfs -text
+Godot/assets/materials/mud_road_puresky_4k.hdr filter=lfs diff=lfs merge=lfs -text
+Godot/sound/foley.dat filter=lfs diff=lfs merge=lfs -text
+Godot/art/highlands/field.dat filter=lfs diff=lfs merge=lfs -text
