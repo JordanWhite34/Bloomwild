@@ -52,8 +52,13 @@ var locked:Array:
 var price:int:
     get:
         var total=0
-        for id in pending:total+=int(Wild.book.parts[id].price)
+        for id in pending:total+=cost_of(id)
         return total
+var taught:Array=[]
+
+func cost_of(id:String)->int:
+    return Parts.price(id,taught)
+
 var restriction:String:
     get:
         if locked.size():
@@ -66,6 +71,7 @@ func _init(p:Dictionary,level:int):
     owned=p.owned.duplicate()
     rank=level
     dna=p.dna
+    taught=p.get("taught",[]).duplicate()
     original={"name":p.name,"model":Design.clean(p.model)}
     if p.has("family"):original.family=p.family.duplicate(true)
     if p.has("habits"):original.habits=p.habits.duplicate()

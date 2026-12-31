@@ -147,7 +147,7 @@ static func cost(model:Dictionary,w)->Array:
     for key in Store.loadout(model,Wild.book.slots):
         if key in w.owned:continue
         var spec=Wild.book.parts[key]
-        price+=int(spec.price)
+        price+=w.cost_of(key)
         level=maxi(level,int(spec.level))
         needed.append(key)
     return [price,level,needed]

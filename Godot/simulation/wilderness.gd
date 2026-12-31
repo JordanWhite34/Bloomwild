@@ -4,6 +4,8 @@ const Moves=preload("res://simulation/moves.gd")
 var special=Moves.new()
 const Instincts=preload("res://simulation/instincts.gd")
 const Skills=preload("res://simulation/skills.gd")
+const Nemesis=preload("res://simulation/nemesis.gd")
+const Feats=preload("res://simulation/feats.gd")
 const Parts=preload("res://simulation/parts.gd")
 const Design=preload("res://simulation/designs.gd")
 const Shelters=preload("res://simulation/shelters.gd")
@@ -371,7 +373,7 @@ func evolve(snapshot:Dictionary,animal_name:String)->bool:
     for item in Parts.loadout(model,Wild.book.slots):
         if item in player.owned:continue
         if int(Wild.book.parts[item].level)>rank:return false
-        price+=int(Wild.book.parts[item].price)
+        price+=Parts.price(item,player.get("taught",[]))
         needed.append(item)
     if price>player.dna:return false
     # A held button can outlive the builder. Hearing range and the

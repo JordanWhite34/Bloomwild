@@ -21,11 +21,11 @@ var choosing:Hatching
 var earlier_world:World
 var earlier_slot=1
 const KEYS={
-    KEY_Y:"hail",KEY_E:"use",KEY_F:"food",KEY_1:"bite",KEY_2:"sing",KEY_3:"dash",KEY_4:"sense",KEY_5:"call",KEY_K:"instincts",KEY_6:"skills",
+    KEY_Y:"hail",KEY_E:"use",KEY_F:"food",KEY_1:"bite",KEY_2:"sing",KEY_3:"dash",KEY_4:"sense",KEY_5:"call",KEY_K:"instincts",KEY_6:"skills",KEY_7:"feats",
     KEY_X:"technique",KEY_Z:"cycle",KEY_R:"offer",KEY_G:"pack",KEY_Q:"sense",KEY_SPACE:"jump",KEY_V:"evolve",KEY_M:"map",
     KEY_J:"journal",KEY_L:"goals",KEY_H:"help",KEY_T:"quick",KEY_U:"sound",KEY_ESCAPE:"pause",
     KEY_C:"center",KEY_N:"rest_time",KEY_O:"outing",KEY_P:"photo",KEY_TAB:"hide",KEY_B:"pouch",KEY_I:"pouch"}
-const PAGES={KEY_K:"instincts",KEY_6:"skills",KEY_M:"map",KEY_J:"journal",KEY_L:"goals",KEY_H:"help"}
+const PAGES={KEY_K:"instincts",KEY_6:"skills",KEY_7:"feats",KEY_M:"map",KEY_J:"journal",KEY_L:"goals",KEY_H:"help"}
 const EDGE=preload("res://shaders/edge.gdshader")
 var w:World
 var view:Habitat
@@ -66,6 +66,9 @@ var imported={}
 var pending_input=""
 var visual=false
 var qa=false
+var hit_pauses=true
+var impact=0.
+var impact_ready=0.
 var first_saved=false
 var manual_mode=false
 var playclock=0.
@@ -94,6 +97,8 @@ static func initial_window(usable:Rect2i,dpi:float)->Rect2i:
 
 func _ready():
     qa=Wild.test_run
+    # Tests count simulation steps, so they turn this on themselves.
+    hit_pauses=not qa
     visual=DisplayServer.get_name()!="headless"
     get_tree().auto_accept_quit=false
     get_window().min_size=Vector2i(960,600)
@@ -663,6 +668,9 @@ func dispatch(key:String,value:Variant=null):
         "back":go_back()
         "play":recover_view()
         "tutorial_start":recover_view()
+        "track_rival":
+            if w.Nemesis.track(w):recover_view()
+            else:panels.toast("Your rival is out of reach right now")
         "tutorial_skip":
             hud.coach.lesson.skip(w)
             recover_view()
@@ -972,6 +980,11 @@ func handle_events():
             "home":open_page("home")
             "trial":open_page("trial",e.site)
             "faint":open_page("faint")
+            "impact":
+                # A few frames of weight on each clean hit. Never stack them.
+                if hit_pauses and not Wild.settings.reduce_motion and playclock>impact_ready:
+                    impact=e.time
+                    impact_ready=playclock+e.time+.16
             "race_end":
                 if not w.trial and not w.down and w.race_result:
                     if not qa_no_auto():commit_save(false)
@@ -1055,6 +1068,7 @@ func tick(dt:float,direction=Vector2.ZERO,run=false,jumping=false):
         if finish<=0.:
             view.cam.finish_clock=-1.
             open_page("complete")
+    elif impact>0. and not page:impact-=dt
     else:
         w.update(dt,Vector2(-direction.x,-direction.y) if w.tailwind.active else direction.rotated(-view.cam.heading),run,jumping,listening())
         handle_events()
@@ -1063,7 +1077,7 @@ func tick(dt:float,direction=Vector2.ZERO,run=false,jumping=false):
         if retry_save<=0. and (flush>.524 or w.save_clock<.087) and not autosave.active():
             if autosave.begin(w,save_slot):flush=.0
             else:commit_save(false)
-    view.move(dt)
+    view.move(dt*.06 if impact>0. else dt)
     if visual:keepsake.consider(self,dt)
     if not page:
         update_hover()
@@ -1146,7 +1160,7 @@ func actuate(key:String):
         "skip_tutorial":
             hud.coach.lesson.skip(w)
             cue("tap")
-        "map","goals","journal","help","pouch","instincts","skills","quick":
+        "map","goals","journal","help","pouch","instincts","skills","feats","quick":
             open_page(key)
             cue("focus")
         "evolve","studio":

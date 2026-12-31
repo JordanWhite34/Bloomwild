@@ -59,7 +59,7 @@ const GUIDES=[
         ["Allies","J recruits or rests a friend. E swaps in a trusted relative. Echo Bloom opens a pack slot."],
         ["G","Fetch sunfruit or call your friend back. In battle, fall back to heal or attack."],
         ["Levels","Animals above your Charm won’t trust you. Above your Might, bites barely hurt them. See both under Skills."],
-        ["Rogues","Look for claw marks. These lone hunters unlock rare parts."],
+        ["Rivals","An animal that beats you takes some DNA. Press 7 to track it. Rogues leave claw marks and unlock rare parts."],
         ["Esc","Leave a song, or pause an encounter to abandon it."]]],
     ["Evolve","dna",[
         ["V","Evolve when safe. After a bloom, try your new trait for free. Apply to wear it."],
@@ -175,6 +175,7 @@ func dialogue():
     match page:
         "pause":pause_box()
         "quick":quick_access()
+        "feats":feats()
         "help":instructions()
         "intro":introduction()
         "options":preferences()
@@ -195,7 +196,8 @@ func dialogue():
 const QUICK=[
     ["map","Map","map","M"],["goals","Journey","story","L"],["journal","Field guide","book","J"],
     ["evolve","Evolve","dna","V"],["instincts","Instincts","adaptation","K"],["pouch","Pouch","fruit","B"],
-    ["photo","Photo mode","camera","P"],["pack","Pack order","paw","G"],["help","Controls","help","H"],["skills","Skills","level","6"]]
+    ["photo","Photo mode","camera","P"],["pack","Pack order","paw","G"],["help","Controls","help","H"],["skills","Skills","level","6"],
+    ["feats","Feats","trophy","7"]]
 
 func quick_access():
     box_at(1006.,378.)
@@ -205,7 +207,7 @@ func quick_access():
     chip("close","",base_x+width_box-67.,base_y+20.,42.,42.,"close","pill")
     for i in QUICK.size():
         var opt=QUICK[i]
-        var box=Rect2(x+(i%5)*193.,y+floorf(i/5.)*110.,182.,99.)
+        var box=Rect2(x+(i%6)*161.,y+floorf(i/6.)*110.,150.,99.)
         var at=box.get_center()
         var key="quick:"+opt[0]
         var enabled=not (opt[0]=="evolve" and not w.can_edit or opt[0]=="pack" and not w.orders.option(w))
@@ -282,16 +284,17 @@ func instructions():
     line(x,y,span)
     var row=GUIDES[guide_page][2]
     y+=12.
+    var pitch=minf(55.,(base_y+height_box-64.-y)/row.size())
     for i in row.size():
         var r=row[i]
         var txt=r[0]
-        if i%2==0:slab(x,y,span,53.,Color("2944424d"),K.CLEAR,2)
+        if i%2==0:slab(x,y,span,pitch-2.,Color("2944424d"),K.CLEAR,2)
         var text_color=JADE if guide_page==3 else AU
-        align_text(txt,x+21.,y+14.,17,text_color)
+        align_text(txt,x+21.,y+pitch*.5-13.,17,text_color)
         var n=16 if width(r[1],16,BODY)<span-253 else 15
         var second=width(r[1],n,BODY)>span-238.
-        paragraph(r[1],x+218.,y+(6. if second else 14.),span-238.,n,IV,20.,BODY)
-        y+=55.
+        paragraph(r[1],x+218.,y+(pitch*.5-21. if second else pitch*.5-13.),span-238.,n,IV,20.,BODY)
+        y+=pitch
     line(x,base_y+height_box-61.,span)
     align_text("View opens quick access." if pad else "Press H in the wild to see these controls.",x,base_y+height_box-49.,15,MUTED,BODY)
     if not w.duet and not w.trial and not w.ranges.job:chip("tutorial_again","Replay the tutorial",x+span-206.,base_y+height_box-55.,206.,38.,"restart","",15)
@@ -768,7 +771,13 @@ func collapse():
     align_text(title,center,y+37.,27,IV,NUM,1)
     paragraph(cause,center,y+94.,wid,17,DUST,24.,BODY,1,3)
     line(x,y+182.,wid)
-    align_text("DNA, parts and discoveries kept",center,y+198.,16,JADE,NUM,1)
+    var toll=w.rescue_note.get("toll",{})
+    var note="DNA, parts and discoveries kept"
+    if toll:
+        note="%s took %d of your DNA"%[toll.name,toll.loss] if toll.loss else "%s is your rival now"%toll.name
+        if toll.drove_off:note+=" and drove off "+toll.drove_off
+        cause_line(toll,center,y,wid)
+    align_text(fit(note,wid,16),center,y+198.,16,RUST if toll else JADE,NUM,1)
     var cost="Recovery costs one sunfruit." if w.player.fruits else "You can recover without fruit."
     if rematch:cost="A rematch is free. Waking elsewhere costs 1 sunfruit." if w.player.fruits else "Challenge again or offer a song if you have enough fruit."
     align_text(cost,center,y+223.,15,MUTED,BODY,1)
@@ -778,6 +787,49 @@ func collapse():
     var last=base_y+height_box-84.
     chip("rescue","Wake at home",x,last-(60. if rematch else 0.),wid,48.,"home","" if rematch else "main")
     if rematch:chip("rematch","Retry or sing",x,last,wid,48.,"restart","main")
+
+func cause_line(toll:Dictionary,center:float,y:float,wid:float):
+    var row="Beat it or befriend it to win back %d DNA."%toll.held if toll.held else "It gets tougher each time it beats you."
+    align_text(fit(row,wid,15),center,y+152.,15,AU,BODY,1)
+
+# Twenty-four marks of a life lived, with the rival on top while there is one.
+func feats():
+    const F=preload("res://simulation/feats.gd")
+    var foe=w.p.nemesis
+    var strip=84. if foe else 0.
+    box_at(minf(1040.,dims.x-40.),minf(610.+strip,dims.y-24.))
+    panel_title("Feats","%d of %d"%[w.p.feats.size(),F.INDEX.size()],"trophy")
+    var x=base_x+36.
+    var span=width_box-72.
+    var y=base_y+104.
+    if foe:
+        var info=w.fauna[foe.kind]
+        slab(x,y,span,72.,Color("4a2a27"),K.CLEAR,14)
+        disc(w.stock.face(foe.kind),Vector2(x+40.,y+36.),27.)
+        arc(Vector2(x+40.,y+36.),28.,RUST,1.,2.)
+        align_text(w.Nemesis.title(w.p),x+84.,y+11.,20,IV)
+        var story="%s   ·   Level %d   ·   Beat you %s"%[info.name,w.Skills.level(info),"once" if foe.wins==1 else "%d times"%foe.wins]
+        if foe.dna:story+="   ·   Holding %d DNA"%foe.dna
+        align_text(fit(story,span-270.,15),x+84.,y+39.,15,DUST,BODY)
+        chip("track_rival","Track rival",x+span-166.,y+15.,150.,42.,"claw","main")
+        y+=strip
+    var ids=F.INDEX.keys()
+    var wide=(span-24.)/3.
+    var tall=(base_y+height_box-22.-y)/8.
+    for i in ids.size():
+        var id=ids[i]
+        var r=F.INDEX[id]
+        var done=id in w.p.feats
+        var left=x+(i%3)*(wide+12.)
+        var top=y+floorf(i/3.)*tall
+        var mid=top+(tall-7.)*.5
+        slab(left,top,wide,tall-7.,Color("3a382c") if done else Color("20302f"),K.CLEAR,12)
+        circle(Vector2(left+28.,mid),17.,Color("56492f") if done else Color("2b3b3b"))
+        glyph(r[2],left+28.,mid,19.,AU if done else FAINT)
+        align_text(r[0],left+56.,mid-20.,16,IV if done else DUST)
+        align_text(fit(r[1],wide-112.,14),left+56.,mid+2.,14,MUTED,BODY)
+        if done:glyph("check",left+wide-22.,mid,17.,AU)
+        elif F.goal(id)>1:align_text("%d / %d"%[mini(F.count(w,id),F.goal(id)),F.goal(id)],left+wide-13.,mid-9.,14,MUTED,NUM,2)
 
 func inventory():
     box_at(584.,553.)

@@ -430,6 +430,10 @@ func map_corner():
         var hunter=w.fauna[a.kind].temper=="hunter"
         var c=JADE if a.ally or a.kind in w.p.friendships else RUST if a.aggro>0 or hunter else AU if a.role in ["giant","rogue"] else IV
         if a.ally:size=3.7
+        if w.Nemesis.same(w,a):
+            size=4.2
+            c=RUST
+            arc(q,size+3.,RUST,1.,1.6)
         circle(q,size+1.,VOID)
         circle(q,size-.4,c)
         if a.aggro>0 and a.prey=="player":arc(q,size+1.4,Color(RUST,.73),1.,1.4)
@@ -706,7 +710,7 @@ func world_labels(subtle=false,boss=false):
         var engaged=not a.ally and (a.aggro>0 and a.prey=="player" or a.hp<w.fauna[a.kind].health and d<6.)
         var hot=a.id==looking or a.id==focus or a.id==hp
         if a.ally and not hot and not scan:continue
-        var rare=a.role in ["rogue","giant"]
+        var rare=a.role in ["rogue","giant"] or w.Nemesis.same(w,a)
         var reach=26. if rare else w.sense_range if scan else 12.32 if can_show else 0.
         if subtle and not scan and not hot and not engaged and not rare and (not w.started or d>6.):continue
         if not hot and not engaged and d>reach:continue
@@ -720,15 +724,19 @@ func world_labels(subtle=false,boss=false):
         var q=project(view.actors.label_point(a))
         if not q.is_finite():continue
         var stats=w.fauna[a.kind]
-        var rare=a.role in ["rogue","giant"]
+        var foe=w.Nemesis.same(w,a)
+        var rare=a.role in ["rogue","giant"] or foe
         var active_target=row[3]
         var color=RUST if row[2] or a.role=="raider" else JADE if a.ally or a.kind in w.p.friendships else AU if rare else IV
         var s=stats.name if a.has("ambush") or not a.role in ["young","raider"] else ("Yearling" if a.role=="young" else "Nest raider")
+        if foe:
+            s=w.Nemesis.title(w.p)
+            color=RUST
         # Everyone's level, so a hard fight or a cold shoulder is no surprise.
         if w.Skills.measured(w,a) and not a.kind in w.p.friendships:
             s+="   Lv %d"%w.Skills.level(stats)
             if not rare and not row[2] and w.Skills.charm_gap(w,a) and w.Skills.might_gap(w,a):color=K.MUTED
-        var icon="crown" if a.role=="giant" else "claw" if a.role=="rogue" else "link" if a.ally else "heart" if a.kind in w.p.friendships else "alert" if row[2] else ""
+        var icon="claw" if foe else "crown" if a.role=="giant" else "claw" if a.role=="rogue" else "link" if a.ally else "heart" if a.kind in w.p.friendships else "alert" if row[2] else ""
         var px=18 if rare or active_target or row[2] else 15
         q.y-=12
         var label_width=width(s,px)+30.
@@ -747,7 +755,7 @@ func world_labels(subtle=false,boss=false):
         if icon:glyph(icon,q.x-span*.5-6.,q.y,15.,color,true)
         if row[2] or (active_target and a.hp<stats.health):
             progress(q+Vector2(-48.,13.),96.,8.,a.hp/stats.health,color)
-        elif rare:spread(a.role.to_upper(),q.x,q.y-31.,13,AU,NARROW,1.43,1,4)
+        elif rare:spread("RIVAL" if foe else a.role.to_upper(),q.x,q.y-31.,13,AU,NARROW,1.43,1,4)
         count+=1
         if count>=(9 if scan else 3):break
     var supplies=([view.hovered] if w.live(view.hovered) and view.hovered.tag not in ["animal","epic"] else [])

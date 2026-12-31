@@ -992,7 +992,7 @@ func traits():
         Kit.image(c,Wild.plate("part-"+id),5,4,78,h-9,Color("ffffffb9") if locked else Color.WHITE)
         Kit.text(c,p.title,88,7,form_width-164,25,15,Kit.GOLD if sel else Kit.IVORY,Kit.BOLD)
         var preview=id==gift_part and sel
-        var status="Preview" if preview else "Equipped" if equipped else "Owned" if have else "Lv. "+str(int(p.level)) if locked else str(int(p.price))
+        var status="Preview" if preview else "Equipped" if equipped else "Owned" if have else "Lv. "+str(int(p.level)) if locked else str(w.cost_of(id))
         var tint=Kit.GREEN if have else Kit.MUTED if locked else Kit.GOLD
         Kit.text(c,status,form_width-83,9,form_width-(form_width-83)-12,22,12,tint,Kit.BOLD,2)
         if not have:Kit.icon(c,"lock" if locked else "dna",form_width-(62 if locked else 49),12,15,tint)
@@ -2342,7 +2342,7 @@ func review():
     var i=0
     for k in w.pending:
         var d=Wild.book.parts[k]
-        var cost=int(d.price)
+        var cost=w.cost_of(k)
         var locked=d.level>w.rank
         var icon="detail-"+k.trim_prefix("part_") if k.begins_with("part_") else "part-"+k
         Kit.image(field,Wild.plate(icon),13,i*56+4,53,47)

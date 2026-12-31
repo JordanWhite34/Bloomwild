@@ -63,13 +63,15 @@ static func show(e):
             var real=Store.shop_name(id)
             var owned=real in w.owned
             var chosen=id in items
-            var text="Owned" if owned else "Added" if chosen else "Lv. "+str(spec[3]) if spec[3]>w.rank else str(spec[2])
+            var cost=w.cost_of(real)
+            var learned=real in w.taught and not owned
+            var text="Owned" if owned else "Added" if chosen else "Lv. "+str(spec[3]) if spec[3]>w.rank else str(cost)
             var has_level=spec[3]<=w.rank
-            var available=has_level and w.dna>=spec[2]+w.price
+            var available=has_level and w.dna>=cost+w.price
             var tint=Kit.GREEN if owned else Kit.GOLD if chosen or available else Kit.MUTED if not has_level else Kit.RED
             var tile=Tile.new()
             tile.component=id
-            tile.tooltip_text=spec[0]+"   ·   "+("Owned" if owned else str(spec[2])+" DNA")+"\n"+spec[5]+Moves.ability_note(real)+"\nClick to fit or drag onto the animal."
+            tile.tooltip_text=spec[0]+"   ·   "+("Owned" if owned else str(cost)+" DNA"+("   ·   Half price, learned in the wild" if learned else ""))+"\n"+spec[5]+Moves.ability_note(real)+"\nClick to fit or drag onto the animal."
             tile.set_meta("tex",e.detail_texture(id))
             tile.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
             tile.grabbed.connect(e.grab_tile)
@@ -88,10 +90,11 @@ static func show(e):
             if move:
                 Kit.icon(tile,Moves.INDEX[move][1],7,7,15,Moves.INDEX[move][4])
             if chosen:Kit.icon(tile,"check",cw-30,6,16,Kit.GOLD)
+            elif learned:Kit.icon(tile,"paw",cw-30,6,15,Kit.GREEN)
             i+=1
         e.position_y+=ceil(i/3.)*(h+7)+9
         if e.category=="All":Body.tiles(e,Body.groups("All"))
-        e.note("Buy each type once. Mirror it, duplicate it or reuse it in later designs for free. DNA is spent when you apply changes.",77)
+        e.note("Buy each type once. Mirror it, duplicate it or reuse it in later designs for free. A paw marks parts you learned by befriending or beating an animal that wears them. They cost half as much. DNA is spent when you apply changes.",112)
     elif e.part_page=="Attached":
         Body.listing(e)
         if w.ornaments.is_empty():

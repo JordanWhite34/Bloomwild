@@ -78,7 +78,7 @@ static func fresh()->Dictionary:
         "instincts":["","","","",""],"skills":[],"lesson":-1,"saved_day":0,"songBest":0,"earned":0,"mutations":0,"distance":0.0,"rescued":0,"finished":false,
         "seen":[],"friendships":[],"past_bonds":[],"past_requests":[],"rivals":[],"zones":["meadow"],"fossils":[],"blooms":[],"shells":[],"canopies":[],"bells":[],"reefs":[],"reef_young":{},"coldlight":false,"voices":{},"voice_prizes":[],"lessons":[],
         "history":[],"hunted":[],"songs":0,"cadences":[],"elapsed":0.,"kin":[],"milestones":{},"first_route":"","tracked_goal":-1,"suggested_trial":"","shelters":[],"travelTime":.0,"nightHunts":0,"nursery":0,"gatherDay":0,
-        "glided":0.,"longestGlide":0.,"practiced":[],"colossus":0,"danger":0,"catches":0,"wake":false,"shoal_rest":{},"records":[],"visits":[],"events":0,"stories":[],"trophies":[],"studies":{},"moments":{}}
+        "glided":0.,"longestGlide":0.,"practiced":[],"colossus":0,"danger":0,"catches":0,"wake":false,"shoal_rest":{},"records":[],"visits":[],"events":0,"stories":[],"trophies":[],"studies":{},"moments":{},"nemesis":{},"feuds":0,"feats":[]}
 
 static func completed(row:Dictionary)->bool:
     return row.have>=row.total

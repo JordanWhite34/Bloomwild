@@ -240,6 +240,7 @@ Run `python3 tools/qa.py --skip-import part_row row_tools crafted inheritance` t
 - `simulation/skills.gd` holds the skill trees, species levels, Charm and Might. A species level comes from its health, using `RANKS`.
 - `GROWTH` and `COST` in `simulation/parts.gd` set when body parts unlock and what they cost. `STANDARD` in the same file and `DIETS` in `simulation/faces.gd` hold the levels of the other parts.
 - DNA income is in `consume`, `credit_hunt` and the duet reward in `simulation/encounters.gd`, and in `payment` in `simulation/ranges.gd`. The `campaign` test plays the whole story and prints the DNA left at the end. That was about 470 after spending about 25, against roughly 1,270 for every part.
+- `simulation/nemesis.gd` holds the rival: what it takes, how it grows and how a rivalry ends. `lessons` in `simulation/parts.gd` works out which parts the lineage has learned from animals it knows. `simulation/feats.gd` lists the feats.
 - `simulation/tutorial.gd` lists the lessons. `ui/coach.gd` draws them.
 
 ## Save files and chapter history

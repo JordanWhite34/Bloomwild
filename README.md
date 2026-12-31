@@ -32,7 +32,7 @@ An offline, single-player creature adventure on Starfall. Grow a lineage from it
 - **Take a yearling out.** Press **O** at home or hold **LT** and click the right stick. Eat a sunfruit by your first youngster and follow it to the next plant. Swim alongside the second in Longwater pool. Your third egg hatches when you gather your kin at the end of the journey. Take that yearling to meet the young at Rushbank. When the prompt appears, call with **Y** or D-pad up and listen for an answer. Lead the youngster home to earn 8 DNA and grow a permanent starberry patch. Rest at home to hear the call again, even after you change your own voice.
 - Press **O** or use the same controller shortcut to send your yearling home early. It heads back on its own if you stray too far or a fight breaks out. You can try again from your nest.
 - **Sleep until sunrise or nightfall.** Near home or at a shelter you’ve built, click the clock or press **N**. You can also choose **Sleep** on the map. Select a wake time with Left or Right, then press Return. Both choices show how long you’ll sleep and which day you’ll wake up. Sunrise is at **06:10** and nightfall is at **19:00**. Sleeping restores stamina and saves your progress. It leaves health, food and your yearlings’ daily gift unchanged. For quick healing, press **E** at the home nest.
-- **Recover.** If you fall, you can wake at home. When a shelter is closer you can wake there instead. Your pack comes too. Recovery uses one sunfruit if you have one. You keep your DNA, discoveries and body parts.
+- **Recover.** If you fall, you can wake at home. When a shelter is closer you can wake there instead. Your pack comes too. Recovery uses one sunfruit if you have one. You keep your discoveries and body parts. A wild animal that beats you takes some DNA.
 - **Find a shell garden.** Look for a group feeding around a large fan of shells. Use Sense near the group or switch on **Shell gardens** on the map. Press **E** to listen. Tap **E** again each time the dots meet, or click the timing panel. On a controller, use **X**. Walk away or press **Esc** to stop. Story mode waits for your input. After a few misses the other modes wait too. A completed song adds 12 DNA and an editable coat under **V → Paint → Colors**. There are eight to find.
 - **Run the coast.** At Tide Run, sprint between the nine gates. Each gate restores your dash. Replay the course to see your best line and how far ahead or behind that run you are. Turn the trail off for a clear view. Finish in 22 seconds to tick off the island goal. After your brood hatches, finish within 11 seconds to earn a one-time mastery bonus of 40 DNA.
 - **Ride the wind.** Turn on **Updrafts** on the map and watch for birds banking above the trees. You can jump from any of the 49 clearings with **E**. With wings or a glider fitted, hold **Space** (**A** on a controller) in the rising seeds to climb above the canopy. Keep holding and steer out over a valley to glide. Release to dive, then hold again to level out. Stay in a steep dive and the wings open just above the ground to soften the landing. You can also fly into another updraft to rise again. Near the flock, press **Y** (**D-pad Up**) to call. Two of the circling birds can break away and fly beside you. Try photographing a Skyshrike during its turn. The flight strip shows the length of your glide and your height above the ground. If you save while flying, your visitors return in formation. Hold **Space** or **A** before steering to continue the glide.
@@ -50,7 +50,15 @@ Each wild animal shows its level beside its name, from 1 to 6.
 - An animal above your Charm won’t listen and won’t take your fruit. Above your Might, your bites barely hurt it and its attacks hurt more.
 - Press **6** for four small skill trees: Body, Hunt, Kinship and Senses. All the DNA you earn adds up to skill points, even after you spend it. Relearn everything for free at your nest.
 - DNA comes from new discoveries, new friends, first hunts and goals. Food only pays while you’re hungry, and hunting the same species again pays a quarter.
+- **Learn parts in the wild.** Befriending or bringing down an animal for the first time teaches you the parts it wears. Look for the paw in the builder. Those parts cost half as much.
 - Stronger body parts unlock at higher levels and cost more.
+
+## Rivals and feats
+
+- If a wild animal beats you, it takes a quarter of the DNA you’re carrying, up to 60. It earns a name and becomes your rival. Wild difficulty takes more. Story mode and the tutorial take nothing.
+- Your rival gets tougher each time it beats you. Beat it or befriend it to win back everything it holds, plus a prize. If another animal beats you first, that one drives your rival off and takes over its haul.
+- Press **7** to see your rival and choose **Track rival**. It has a red ring on the compass and a claw on the map.
+- The same page lists 24 feats, from your first bite to the end of the story.
 
 ## Controls
 
@@ -68,6 +76,7 @@ Each wild animal shows its level beside its name, from 1 to 6.
 | Use the current body move, switch to the next fitted move | X, Z |
 | Order a companion to fetch fruit or fall back in battle | G |
 | Skills | 6 |
+| Feats and rival | 7 |
 | Builder, instincts | V, K |
 | Map, field guide, journey, pouch | M, J, L, B or I |
 | Sleep until sunrise or nightfall at home or a shelter | N |

@@ -15,6 +15,8 @@ var delta_total=0.
 
 var sense_held=false
 
+var tally=.5
+
 func update(dt:float,input:Vector2=Vector2.ZERO,sprint=false,leap=false,listen=false):
     if down or dt<=0 or not is_finite(dt):return
     auto_walk=input.limit_length(1.)
@@ -96,6 +98,11 @@ func step(dt:float):
         context()
         discover()
     discover_zone(dt)
+    tally-=dt
+    if tally<=0.:
+        tally=.5
+        Nemesis.step(self)
+        Feats.step(self)
     if not waypoint.is_empty():
         if waypoint.has("actor_id"):
             var a=tracked_animal(waypoint.actor_id)

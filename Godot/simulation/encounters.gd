@@ -697,10 +697,12 @@ func bond(a:Dictionary):
     var fresh=not a.kind in p.friendships
     if fresh:
         p.friendships.append(a.kind)
+        learn_from(a.kind)
         gain(4+3*Skills.level(info)+(4 if instinct("mimic") else 0)+(3 if skill("welcome") else 0),a.pos)
         record("Befriended "+info.name,"heart")
     ranges.reveal(self,a,"Befriended")
     p.friends+=1
+    Nemesis.settle(self,a,"bond")
     a.mode="idle"
     a.timer=3.67
     a.sing=.742
@@ -805,8 +807,10 @@ func strike(a:Dictionary,amount:float,source:String="bite"):
         factor*=Skills.bite_scale(gap)
         toast("%s is level %d   ·   Your Might is %d"%[info.name,Skills.level(info),Skills.might(self)],"shield",GOLD)
     elif source=="bite" and not guarded and skill("finish") and a.hp<info.health/3.:factor*=1.4
+    var grudge=Nemesis.same(self,a)
+    if grudge:factor*=Nemesis.hide(p)
     var loss=roundi(amount*factor)
-    if gap and amount>0.:loss=maxi(1,loss)
+    if (gap or grudge) and amount>0.:loss=maxi(1,loss)
     if a.has("ambush"):loss=mini(loss,int(a.hp)-1)
     if loss<=0:return
     a.hp-=loss
@@ -833,9 +837,18 @@ func strike(a:Dictionary,amount:float,source:String="bite"):
                 a.timer=2.211 if a.mode=="flee" else .213
         sound("chomp",rng.randf_range(.91,1.084))
         emit("shake",{"force":.076})
+        emit("impact",{"time":.105 if a.hp<=0 else .045})
     if a.hp<=0:defeat(a)
     elif guarded and guardian.phase==1 and a.hp<=info.health*Guardian.HALF_HEALTH:
         guardian.second_phase(self,a)
+
+# Parts come from the island. Meeting an animal on its own terms, or on
+# yours, shows you how its body works.
+func learn_from(kind:String):
+    var before=player.get("taught",[])
+    player.taught=Parts.lessons(p)
+    var fresh=player.taught.filter(func(id):return id not in before and id not in player.owned)
+    if fresh:toast("%s taught you %d part%s   ·   Half price in the builder"%[fauna[kind].name,fresh.size(),"" if fresh.size()==1 else "s"],"dna",GOLD)
 
 func meat_at(a:Dictionary):
     total_bodies+=1
@@ -847,7 +860,9 @@ func credit_hunt(a:Dictionary,after_dark:bool)->int:
     p.defeated+=1
     ranges.reveal(self,a,"Defeated")
     if after_dark:p.nightHunts+=1
-    if not a.kind in p.rivals:p.rivals.append(a.kind)
+    if not a.kind in p.rivals:
+        p.rivals.append(a.kind)
+        learn_from(a.kind)
     var info=fauna[a.kind]
     # The first hunt teaches the most. After that a carcass is mostly food.
     var reward=3+3*Skills.level(info)
@@ -878,6 +893,7 @@ func defeat(a:Dictionary):
         a.after_dark=night
         return
     credit_hunt(a,night)
+    Nemesis.settle(self,a,"beaten")
     if a.boss and trial.get("target",{}).get("id")==a.id:trial_success()
     checkpoint()
     save()
@@ -893,6 +909,7 @@ func damage(amount:float,kind:String,origin:Vector2=Vector2.INF):
     var scalar={"Story":.547,"Normal":1.,"Wild":1.311}[Wild.settings.difficulty]
     if not hungry and kind in fauna and not trial and not ranges.job and not epic.active:
         scalar*=Skills.wound_scale(maxi(0,Skills.level(fauna[kind])-Skills.might(self)))
+    if not hungry and p.nemesis and p.nemesis.kind==kind and Nemesis.same(self,Nemesis.attacker(self,kind,origin)):scalar*=Nemesis.fury(p)
     if skill("stand") and player.health<health_max/3.:scalar*=.75
     var loss=maxi(1,roundi(amount*(1.-armor/100.)*scalar))
     if not hungry and p.cairn_cover and has("cairn"):
@@ -908,6 +925,7 @@ func damage(amount:float,kind:String,origin:Vector2=Vector2.INF):
         b.stun=.112
         sound("hurt",rng.randf_range(.948,1.056))
         emit("shake",{"force":.184,"injury":true})
+        emit("impact",{"time":.07})
         if origin!=Vector2.INF:
             player.pos=Wild.resolve(player.pos+(player.pos-origin).normalized()*.42,.48,b.y)
     float_text(player.pos,"−"+str(loss),RED,1.73)
@@ -931,6 +949,8 @@ func damage(amount:float,kind:String,origin:Vector2=Vector2.INF):
         if trial.get("site") in ["ember","star"] and not trial.get("peace",false) and trial.get("target",{}).get("kind")==kind:
             rescue_note.site=trial.site
             rescue_note.tell="charge" if trial.target.mode=="lunge" else "wave"
+        var toll=Nemesis.claim(self,kind,origin)
+        if toll:rescue_note.toll=toll
         down=true
         special.reset()
         ranges.finish(self,false,false)

@@ -681,8 +681,10 @@ func cartography():
             map_marker(row,14. if shelter else 11. if detail else 6.,detail)
     if layers.wild and not shelter_index:
         if w.epic.found or w.rank>=2:map_marker(w.epic.marker(),14.)
+        var foe=w.tracked_animal(w.p.nemesis.get("id"))
+        if foe:map_marker({"id":foe.id,"pos":foe.pos,"actor_id":foe.id,"title":w.Nemesis.title(w.p),"type":"Rival","icon":"claw","color":RED},14.)
         for a in w.ranges.rares.values():
-            if a.mode=="dead" or a.ally:continue
+            if a.mode=="dead" or a.ally or w.Nemesis.same(w,a):continue
             var title=w.fauna[a.kind].name if w.known(a.kind) else "Unseen "+a.role
             map_marker({"id":a.id,"pos":a.pos,"actor_id":a.id,"title":title,"type":a.role.capitalize(),"icon":"paw" if a.role=="giant" else "claw","color":AU if a.role=="giant" else RED},13.)
     if (layers.nacre or w.guide.get("kind")=="shells") and not shelter_index:

@@ -147,7 +147,7 @@ func show(e):
         var owned=k in e.w.owned
         var locked=not owned and named.level>e.w.rank
         var mounted=k.begins_with("part_")
-        var state="Fitted" if on else "Owned" if owned else "Level %d"%named.level if locked else "%d DNA"%int(named.price)
+        var state="Fitted" if on else "Owned" if owned else "Level %d"%named.level if locked else "%d DNA"%e.w.cost_of(k)
         var text_color=Kit.GREEN if owned else Kit.MUTED if locked else Kit.GOLD
         var help=named.info+"\n"+("Already fitted" if on else "Preview in the builder")
         var card=e.btn(field,"move:"+("pick" if on else "fit:"+k),"",(j%columns)*(cell+8),floorf(j*.5)*height,cell,height-7,"tile","",on,17,Kit.BOLD,help)

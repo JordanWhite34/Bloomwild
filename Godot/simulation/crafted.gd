@@ -86,7 +86,7 @@ static func offer(w,parts:Array)->Dictionary:
         names.append(Parts.OPTIONS[part.type][0])
         if key in in_use:continue
         level=maxi(level,tag.level)
-        cost+=int(tag.price)
+        cost+=w.cost_of(key)
     var slots=D.MAX_DETAILS-w.ornaments.size()
     return {"price":cost,"level":level,"titles":names,"room":slots>=parts.size(),"slots":slots,"fits":w.dna>=cost+w.price}
 

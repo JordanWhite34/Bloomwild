@@ -160,10 +160,11 @@ static func tiles(e,ids:Array):
             if picture:Kit.image(tile,picture,5,5,cw-17,h-54,Color("ffffffac") if locked else Color.WHITE)
             else:sketch(tile,id,value,Rect2(5,5,cw-17,h-54))
             Kit.text(tile,part.title,0,h-50,cw-7,23,13 if part.title.length()<13 else 12,Kit.GOLD if chosen else Kit.LIGHT,Kit.BOLD,1)
-            var text="Fitted" if chosen else "Owned" if owned and id in SLOT else "Free" if owned else "Lv. %d"%int(part.level) if locked else str(int(part.price))
+            var text="Fitted" if chosen else "Owned" if owned and id in SLOT else "Free" if owned else "Lv. %d"%int(part.level) if locked else str(e.w.cost_of(value))
             var tint=Kit.GOLD if chosen else Kit.GREEN if owned else Kit.MUTED if locked else Kit.GOLD
             Kit.text(tile,text,0,h-27,cw-7,22,12,tint,Kit.BOLD,1)
             if locked:Kit.icon(tile,"lock",cw-30,6,15,Kit.MUTED)
+            elif value in e.w.taught and not owned:Kit.icon(tile,"paw",cw-30,6,15,Kit.GREEN)
         e.position_y+=ceil(list.size()/3.)*(h+7)+12
 
 # Eyes, ears and tails have no plates. Draw what will change.

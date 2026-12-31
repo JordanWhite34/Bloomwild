@@ -66,6 +66,7 @@ func first(e,entries:Array)->Array:
         "instincts":initial="choice:"+e.inspect_ability
         "skills":initial="skill:"+e.skill_tree.chosen
         "intro":initial="tutorial_start"
+        "feats":initial="track_rival" if e.w.p.nemesis else "close"
         "help":initial="help_tab:"+str(e.guide_page)
         "goals":
             initial="chapter:"+str(e.chapter)

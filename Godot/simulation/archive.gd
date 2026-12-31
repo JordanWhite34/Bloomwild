@@ -21,6 +21,8 @@ static func pack(g:World)->Dictionary:
     u.x=g.player.pos.x
     u.z=g.player.pos.y
     u.erase("pos")
+    # Worked out again from the animals this lineage knows.
+    u.erase("taught")
     var data={"format":FORMAT,"survey":int(Wild.SPAN),"version":GAME_VERSION,"date":int(Time.get_unix_time_from_system()*1000),
         "day":g.day,"dayIndex":g.days,"time":g.clock,"player":u,"progress":g.p,"pack":[],"recharge":g.cooldown.call,
         "cooldown":[],"deaths":[],"hunts":[],"history":g.p.records,"waypoint":null,"style":"native",
@@ -183,6 +185,8 @@ static func unpack(raw)->World:
     p.trophies=pick(progress.get("trophies"),game.Ranges.TITANS.keys())
     for key in ["eaten","met","defeated","friends","earned","mutations","rescued","catches","songBest","songs","nightHunts","events"]:
         p[key]=int(number(progress.get(key),0,10000000,0))
+    p.feuds=int(number(progress.get("feuds"),0,1000000,0))
+    p.nemesis=game.Nemesis.restore(progress.get("nemesis"),game)
     p.skills=game.Skills.sanitize(progress.get("skills"),p)
     # A lineage from before the walkthrough gets it only near the beginning.
     p.lesson=int(number(progress.get("lesson",0 if p.stage<2 else -1),-1,32,-1))
@@ -295,9 +299,10 @@ static func unpack(raw)->World:
             # arbitrary save text. Restore the pin without starting a walk.
             var icon=place.icon if place.get("icon") is String else "paw"
             var camera=icon=="camera"
-            var claw=icon=="claw" and a.role=="rogue"
+            var claw=icon=="claw" and (a.role=="rogue" or game.Nemesis.same(game,a))
             var title="Unseen "+a.role if a.role in ["giant","rogue"] else "Wild creature"
             if camera or a.kind in p.seen:title=game.fauna[a.kind].name
+            if claw and game.Nemesis.same(game,a):title=game.Nemesis.title(p)
             if icon=="voice":
                 if game.Locations.voice_needed(game,a.kind):
                     game.mark_location(a.pos,title,"voice",World.GOLD)
@@ -332,6 +337,9 @@ static func unpack(raw)->World:
                 p.tracked_goal=tasks.size() if key=="mastery" else -1
                 for i in tasks.size():
                     if tasks[i][0]==key:p.tracked_goal=i;break
+    u.taught=game.Parts.lessons(p)
+    p.feats=pick(progress.get("feats"),game.Feats.INDEX.keys())
+    if not progress.has("feats"):game.Feats.step(game,true)
     game.refresh_goals()
     # A legacy rank-three save can already satisfy the new family route.
     # Pay the rank and show its banner only when play resumes, never while

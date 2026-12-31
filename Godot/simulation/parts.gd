@@ -59,6 +59,24 @@ const COST=[1.,1.4,1.8,2.3,2.8]
 const GROWTH={"cap":2,"fangs":2,"horn":3,"club":3,"springs":3,"plume":2,"petals":3,"fins":3,"plates":4,
     "antlers":4,"six":4,"sting":4,"tusks":5,"wings":4}
 
+# Animals you befriend or bring down teach you the parts they wear. A part
+# you have learned costs half as much DNA.
+static func lessons(p:Dictionary)->Array:
+    var out=[]
+    for kind in p.friendships+p.rivals:
+        for id in worn_by(kind):
+            if id not in out:out.append(id)
+    return out
+
+# Read the species as it hatched, not a version redesigned in the builder.
+static func worn_by(kind:String)->Array:
+    if not Wild.book.bestiary.has(kind):return []
+    return loadout(Wild.book.bestiary[kind].look,Wild.book.slots).filter(func(id):return Wild.book.parts.has(id) and int(Wild.book.parts[id].price)>0)
+
+static func price(id:String,taught:Array)->int:
+    var full=int(Wild.book.parts[id].price)
+    return ceili(full*.5) if id in taught else full
+
 static func shop_name(kind:String)->String:
     return kind if kind in Faces.DIETS else TYPE_KEY+kind
 
