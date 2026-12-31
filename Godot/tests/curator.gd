@@ -17,7 +17,7 @@ func _ready():
     assert(m.locked.size()==1)
     m.revert_locked()
     m.equip("mouth","fangs")
-    assert(m.price==14)
+    assert(m.price==int(Wild.book.parts.fangs.price))
     m.start()
     m.draft.marks.append({"points":[0.1,0.2,0.3,0.4],"surface":0,"brush":"scar","strength":.9,"size":.06,"ink":"#b8583a","mirrored":true})
     m.commit()

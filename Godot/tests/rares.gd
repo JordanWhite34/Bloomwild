@@ -8,10 +8,10 @@ const DT=1./30.
 # Observe from the edge of each range. These are player offsets, not scripted
 # positions for the wildlife. The animals choose the sites on the real island.
 const OBSERVE={
-    "sentinel":[Vector2(1.,15.),"browse","chomp","Fallen sunfruit",3],
-    "leviathan":[Vector2(12.,7.),"sift","splash","Lagoon scallop",6],
-    "drifter":[Vector2(4.,11.),"cache","dig","Cached meat",6],
-    "redwind":[Vector2(12.,3.),"mantle","whistle","Copper flight feather",4]}
+    "sentinel":[Vector2(1.,15.),"browse","chomp","Fallen sunfruit",2],
+    "leviathan":[Vector2(12.,7.),"sift","splash","Lagoon scallop",4],
+    "drifter":[Vector2(4.,11.),"cache","dig","Cached meat",4],
+    "redwind":[Vector2(12.,3.),"mantle","whistle","Copper flight feather",2]}
 # Shutter ticks and camera controls relative to the animal's stance.
 # The survey changes world coordinates, not the size of a feeding giant.
 const FRAME={
@@ -215,7 +215,7 @@ func lagoon():
     for i in 180:
         w.update(DT)
         if not w.live(shell):break
-    check(not w.live(shell) and w.player.dna>=before+6 and not w.down,"ordinary approach and pickup from dry sand")
+    check(not w.live(shell) and w.player.dna>=before+4 and not w.down,"ordinary approach and pickup from dry sand")
 
 func hunt():
     var w=visit("redwind")
@@ -250,6 +250,8 @@ func hunt():
 
 func interruptions():
     var w=visit("sentinel")
+    w.p.level=6
+    w.refresh_stats()
     var a=w.ranges.rares.sentinel
     w.update(.43)
     check(a.mode=="browse","ready to offer")

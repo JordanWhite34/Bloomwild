@@ -30,6 +30,8 @@ func flight():
         choosing.choose(id)
         tick(.23)
         key(KEY_ENTER)
+        check("introduction "+id,page=="intro")
+        panels.activate("tutorial_skip")
         tick(.04)
         check("field simulation "+id,not choosing and w.player.model.foundation==id and not modal)
         check("begins at Longwater "+id,w.player.pos.distance_to(Wild.Continent.ENTRY)<.02)

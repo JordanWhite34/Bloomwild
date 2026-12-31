@@ -58,7 +58,7 @@ const GUIDES=[
         ["1 · 2 · 3","Repeat the notes at any speed. Match the rhythm for 5 extra DNA per species. R repeats the phrase."],
         ["Allies","J recruits or rests a friend. E swaps in a trusted relative. Echo Bloom opens a pack slot."],
         ["G","Fetch sunfruit or call your friend back. In battle, fall back to heal or attack."],
-        ["Giants","Follow paw marks on the map. Watch for tremors and keep two gifts ready."],
+        ["Levels","Animals above your Charm won’t trust you. Above your Might, bites barely hurt them. See both under Skills."],
         ["Rogues","Look for claw marks. These lone hunters unlock rare parts."],
         ["Esc","Leave a song, or pause an encounter to abandon it."]]],
     ["Evolve","dna",[
@@ -69,7 +69,7 @@ const GUIDES=[
         ["Paint","Mix natural pigments, choose a pattern or brush your own markings onto the hide."],
         ["DNA","You pay once for each type. Duplicates share its bonus. Applying finalizes a purchase."],
         ["Designs","Save free designs or import a creature. Your lineage pays for new parts when applied."],
-        ["K","Learn an instinct per level. Change it at your nest. Press 5 to use your level 4 call."]]],
+        ["K  ·  6","K has one instinct per level. 6 opens the skill tree, where earning DNA gives you points to spend."]]],
     ["Notebook","book",[
         ["J","See species, nests and recent encounters. Select a discovery to track it."],
         ["L","Track a path or select a name in an earlier chapter to see your old design."],
@@ -176,6 +176,7 @@ func dialogue():
         "pause":pause_box()
         "quick":quick_access()
         "help":instructions()
+        "intro":introduction()
         "options":preferences()
         "album":album()
         "licenses":credits()
@@ -194,17 +195,17 @@ func dialogue():
 const QUICK=[
     ["map","Map","map","M"],["goals","Journey","story","L"],["journal","Field guide","book","J"],
     ["evolve","Evolve","dna","V"],["instincts","Instincts","adaptation","K"],["pouch","Pouch","fruit","B"],
-    ["photo","Photo mode","camera","P"],["pack","Pack order","paw","G"],["help","Controls","help","H"]]
+    ["photo","Photo mode","camera","P"],["pack","Pack order","paw","G"],["help","Controls","help","H"],["skills","Skills","level","6"]]
 
 func quick_access():
-    box_at(620.,488.)
+    box_at(1006.,378.)
     var x=base_x+26.
     var y=base_y+91.
     align_text("Quick access",x,base_y+26.,27,IV)
     chip("close","",base_x+width_box-67.,base_y+20.,42.,42.,"close","pill")
     for i in QUICK.size():
         var opt=QUICK[i]
-        var box=Rect2(x+(i%3)*193.,y+floorf(i/3.)*110.,182.,99.)
+        var box=Rect2(x+(i%5)*193.,y+floorf(i/5.)*110.,182.,99.)
         var at=box.get_center()
         var key="quick:"+opt[0]
         var enabled=not (opt[0]=="evolve" and not w.can_edit or opt[0]=="pack" and not w.orders.option(w))
@@ -214,7 +215,7 @@ func quick_access():
         glyph(opt[2],at.x,at.y-15.,27.,tone)
         align_text(opt[1],at.x,at.y+11.,17,tone,NUM,1)
         if not pad:keycap(opt[3],box.end.x-31.,box.position.y+8.,13,19.,MUTED)
-    align_text("A   Select        B   Back" if pad else "Arrow keys to move     ·     Enter to select     ·     Esc to go back",base_x+310.,base_y+436.,15,MUTED,BODY,1)
+    align_text("A   Select        B   Back" if pad else "Arrow keys to move     ·     Enter to select     ·     Esc to go back",base_x+503.,base_y+327.,15,MUTED,BODY,1)
 
 func pause_box():
     var busy=w.epic.music or not w.duet.is_empty() or not w.trial.is_empty() or not w.ranges.job.is_empty()
@@ -293,7 +294,39 @@ func instructions():
         y+=55.
     line(x,base_y+height_box-61.,span)
     align_text("View opens quick access." if pad else "Press H in the wild to see these controls.",x,base_y+height_box-49.,15,MUTED,BODY)
-    align_text("Bloomwild    /    Creature stage",x+span,base_y+height_box-49.,14,FAINT,NARROW,2)
+    if not w.duet and not w.trial and not w.ranges.job:chip("tutorial_again","Replay the tutorial",x+span-206.,base_y+height_box-55.,206.,38.,"restart","",15)
+
+# The first thing a new lineage sees: what this is, what you do and where
+# it leads. The walkthrough takes over from here.
+const PREMISE=[
+    ["Explore and eat","journey-0","Roam the valley, find food and meet the animals who live here. Discoveries, new friends and meals when you’re hungry earn DNA."],
+    ["Make friends or hunt","journey-1","Sing to befriend an animal, or fight it for meat. Start small. Stronger animals respect you as you grow."],
+    ["Become something new","journey-2","Spend DNA on body parts and learn skills and instincts. The creature you build decides what you can do."]
+]
+
+func introduction():
+    box_at(minf(1080.,dims.x-60.),minf(664.,dims.y-40.))
+    var x=base_x+40.
+    var span=width_box-80.
+    var mid=base_x+width_box*.5
+    spread("Welcome to Starfall",mid,base_y+27.,34,IV,TITLE,.8,1,0)
+    align_text("You are a young %s, newly hatched on a wild island. Grow into the founder of a new species."%w.player.name,mid,base_y+80.,17,DUST,BODY,1)
+    var top=base_y+124.
+    var wide=(span-36.)/3.
+    var tall=height_box-124.-158.
+    for i in PREMISE.size():
+        var card=PREMISE[i]
+        var left=x+i*(wide+18.)
+        slab(left,top,wide,tall,Color("203034"),K.CLEAR,18)
+        var art=minf(tall*.48,210.)
+        inset(Wild.plate(card[1]),Rect2(left+8.,top+8.,wide-16.,art),12.)
+        align_text(card[0],left+20.,top+art+22.,20,IV)
+        paragraph(card[2],left+20.,top+art+54.,wide-40.,16,DUST,22.,BODY)
+    var y=base_y+height_box-136.
+    align_text("Complete goals to rise through six levels, meet the guardian of Starfall and raise the next generation.",mid,y,16,AU,BODY,1)
+    align_text("There is no time limit. If you are knocked out, you wake up at your nest.",mid,y+25.,15,MUTED,BODY,1)
+    chip("tutorial_start","Start the tutorial",mid-240.,base_y+height_box-74.,284.,50.,"play","main",18)
+    chip("tutorial_skip","Skip, I know how to play",mid+58.,base_y+height_box-74.,212.,50.,"","ghost",15)
 
 func slider_row(k:String,x:float,y:float,span:float,val:float,lo:float,hi:float,text:String):
     var track=span-79.
@@ -551,7 +584,7 @@ func brood():
     if available:
         var seconds=ceili(w.ranges.allowance(selected_den,w.ranges.available_jobs[selected_den]))
         align_text("Local encounter",x,y+16.,16,MUTED,NUM)
-        align_text("%d s    ·    +%d DNA"%[seconds,int(job.reward)*(2 if w.instinct("tracker") else 1)],x+span,y+16.,16,JADE,NUM,2)
+        align_text("%d s    ·    +%d DNA"%[seconds,w.ranges.payment(w,w.ranges.available_jobs.get(selected_den,""),not selected_den+"_"+w.ranges.available_jobs.get(selected_den,"") in w.p.stories)],x+span,y+16.,16,JADE,NUM,2)
         glyph(job.icon,x+15.,y+70.,27.,AU)
         align_text(fit(job.title,span-45.,23),x+43.,y+53.,23,IV,NUM)
         var text=w.ranges.passage.brief(w,selected_den) if w.ranges.available_jobs[selected_den]=="passage" else job.brief

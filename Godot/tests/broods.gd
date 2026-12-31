@@ -167,7 +167,7 @@ func interrupt():
     var dna=w.player.dna
     check(w.ranges.nourish(w,den.id),"feed brood")
     w.update(.08)
-    check(w.broods.patrol.get("phase")=="withdraw" and w.player.fruits==0 and w.player.dna==dna+9,"feeding ends the standoff at the usual price")
+    check(w.broods.patrol.get("phase")=="withdraw" and w.player.fruits==0 and w.player.dna==dna+4,"feeding ends the standoff at the usual price")
     check(not w.ranges.nourish(w,den.id),"no repeat payout")
     for i in 22:w.update(DT)
     check(leaving and leaving.mode=="withdraw" and leaving.aggro<=0. and leaving.tame<=0. and leaving.pos.distance_to(den.pos)>6.,"the departing hunter ignores proximity without being tamed")

@@ -15,7 +15,8 @@ const RED=K.RED
 const AQUA=Color("7ebbb5")
 const GOLDEN=K.GOLD
 const GLASS=Color("101b1ef0")
-const PAGES={"map":["Island map","map","M"],"journal":["Field guide","book","J"],"goals":["Journey","story","L"],"instincts":["Instincts","adaptation","K"]}
+const PAGES={"map":["Island map","map","M"],"journal":["Field guide","book","J"],"goals":["Journey","story","L"],"instincts":["Instincts","adaptation","K"],"skills":["Skills","level","6"]}
+var skill_tree=preload("res://ui/skill_tree.gd").new()
 const Studies=preload("res://ui/studies.gd")
 const JOURNAL_TABS=["Species","Nests","Field notes","Studies","Herds"]
 var nav=preload("res://ui/menu_keys.gd").new()
@@ -209,6 +210,7 @@ func show_page(id:String,data=""):
         if listing=="Species" and species in w.stock.introduced:species=""
         if not species:species=w.p.seen.back() if not w.p.seen.is_empty() else "puffle"
         if not selected_den:selected_den=w.p.visits.back() if w.p.visits.size() else "den0"
+    if id=="skills":skill_tree.focus(w)
     if id=="instincts":
         var rank_idx=w.Instincts.next_choice(w.p)
         if rank_idx<0:rank_idx=maxi(0,w.rank-2)
@@ -351,11 +353,13 @@ func head():
     slab(-1,-1,length+2,78.,DARK,K.CLEAR,0)
     emblem(Vector2(44.,38.5),36.)
     spread("Bloomwild",75,22,23,IV,TITLE,.79,0,0)
-    var cols=clampf((length-487.)/4.,168.,210.)
-    var x=length*.5-cols*2.
+    var n=PAGES.size()
+    var cols=clampf((length-430.)/n,120.,196.)
+    # Center between the wordmark and the buttons when space runs short.
+    var x=clampf(length*.5-cols*n*.5,208.,maxf(208.,length-186.-cols*n))
     for section in PAGES:
         var row=PAGES[section]
-        tab("section:"+section,row[0],x,10.5,cols,56.,page==section,row[1],"" if pad else row[2],17)
+        tab("section:"+section,row[0],x,10.5,cols,56.,page==section,row[1] if cols>150. else "","" if pad else row[2],17)
         x+=cols
     chip("options","",length-175.,16.,45.,45.,"settings","ghost",15,"Settings")
     chip("close","Back",length-119.,16.,94.,45.,"close","pill",16,"Back  ·  Esc")
@@ -372,6 +376,7 @@ func _draw():
             "journal":wildlife()
             "goals":journey()
             "instincts":instincts()
+            "skills":skill_tree.paint(self)
         head()
         if page=="journal" and listing=="Studies" and journal.inspecting:journal.loupe(self)
     else:dialogue()
@@ -1090,6 +1095,7 @@ func activate(key:String):
     elif page=="journal":guide_input(key)
     elif page=="goals":goal_input(key)
     elif page=="instincts":instinct_input(key)
+    elif page=="skills":skill_tree.act(self,key)
     else:dialogue_input(key)
     queue_redraw()
 
@@ -1423,7 +1429,7 @@ func den_profile(id:String,x:float,y:float,span:float,end:float):
     if id in w.ranges.available_jobs:
         var job=Wild.RangeBook.INCIDENTS[w.ranges.available_jobs[id]]
         glyph(job.icon,x+11.,t+31.,22.,AU)
-        align_text(job.title+"   ·   +%d DNA"%job.reward,x+32.,t+20.,17,AU)
+        align_text(job.title+"   ·   +%d DNA"%w.ranges.payment(w,w.ranges.available_jobs[id],not id+"_"+w.ranges.available_jobs[id] in w.p.stories),x+32.,t+20.,17,AU)
         paragraph(controls(job.task),x,t+51.,span,15,DUST,21.,BODY)
     else:align_text("The brood is resting.",x,t+16.,16,FAINT,BODY)
     chip("nest","Show on map",x,end-49.,span*.518,46.,"map","main")

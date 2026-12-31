@@ -337,7 +337,7 @@ func raid():
         var first=w.actors.raider0
         var second=w.actors.raider1
         var price=w.ranges.job.info.reward
-        var hunt=6+int(w.fauna[first.kind].notes)*2
+        var hunt=3+3*w.Skills.level(w.fauna[first.kind])
         w.day=.94
         w.strike(first,500.)
         w.ranges.step_job(w,.06)
@@ -351,7 +351,7 @@ func raid():
             w.day=.5
             w.strike(second,500.)
             w.ranges.step_job(w,.06)
-            check(w.p.defeated==2 and w.p.nightHunts==1 and w.player.dna==cash+price+hunt*2,"completed defense pays both hunts and uses time of each")
+            check(w.p.defeated==2 and w.p.nightHunts==1 and w.player.dna==cash+price+hunt+ceili(hunt*.25),"completed defense pays both hunts and uses time of each")
             check(w.p.events==1 and not w.ranges.job and w.total_bodies==2,"both carcasses available")
             var end=resume(w)
             check(end.p.defeated==2 and end.p.events==1 and end.total_bodies==2 and "den2" not in end.ranges.available_jobs,"save actual haul and close raid")
@@ -388,7 +388,7 @@ func patch():
     w.Shelters.passage_of_time(w,48.29)
     check(w.live(f),"after travel ripe again")
     w.consume(f)
-    check(w.player.dna==cash+4,"fresh berry payout")
+    check(w.player.dna==cash+3,"fresh berry payout")
 
 func air():
     var w=field()

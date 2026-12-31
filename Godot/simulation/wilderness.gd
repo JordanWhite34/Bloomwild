@@ -3,6 +3,7 @@ extends RefCounted
 const Moves=preload("res://simulation/moves.gd")
 var special=Moves.new()
 const Instincts=preload("res://simulation/instincts.gd")
+const Skills=preload("res://simulation/skills.gd")
 const Parts=preload("res://simulation/parts.gd")
 const Design=preload("res://simulation/designs.gd")
 const Shelters=preload("res://simulation/shelters.gd")
@@ -117,21 +118,21 @@ var family_count:int:
 var gift_ready:bool:
     get:return p.nursery==2 and p.gatherDay<days
 var health_max:int:
-    get:return int(stats.life)+(15 if "ember" in p.blooms else 0)
+    get:return int(stats.life)+(15 if "ember" in p.blooms else 0)+(15 if skill("hide") else 0)
 var armor:int:
-    get:return mini(78,int(stats.guard)+(10 if has("brist") else 0)+(party.size()*4 if instinct("alpha") else 0))
+    get:return mini(78,int(stats.guard)+(10 if has("brist") else 0)+(6 if skill("scutes") else 0)+(party.size()*4 if instinct("alpha") else 0))
 var movement:float:
-    get:return 4.43+(stats.agility-5)*.389+.036*(rank-1)
+    get:return (4.43+(stats.agility-5)*.389+.036*(rank-1))*(1.05 if skill("trails") else 1.)
 var power:int:
-    get:return int(stats.power)+(4 if has("vesper") else 0)
+    get:return int(stats.power)+(4 if has("vesper") else 0)+(3 if skill("jaws") else 0)
 var reach:float:
     get:return (2.312 if form.feet=="claws" else 1.957)+.21*(form.length-1)+(.35 if fitted("pincer") else 0.)+(.65 if feeding("pick") else 0.)
 var voice_range:float:
-    get:return 3.6+.711*stats.voice+(.5 if fitted("tendril") else 0.)+(.84 if fitted("earfin") else 0.)+(3. if feeding("raker") else 0.)
+    get:return 3.6+.711*stats.voice+(.5 if fitted("tendril") else 0.)+(.84 if fitted("earfin") else 0.)+(3. if feeding("raker") else 0.)+(1.5 if skill("voice") else 0.)
 var sense_range:float:
-    get:return (39 if form.crown=="ears" else 26)+(8 if has("glint") else 0)+(7 if fitted("eyes") else 0)+(14 if instinct("trail") else 0)
+    get:return (39 if form.crown=="ears" else 26)+(8 if has("glint") else 0)+(7 if fitted("eyes") else 0)+(14 if instinct("trail") else 0)+(6 if skill("scent") else 0)
 var sense_duration:float:
-    get:return Journal.SHELL_LENGTH if Journal.path_gift(p,"fossil") else Journal.SENSE_LENGTH
+    get:return (Journal.SHELL_LENGTH if Journal.path_gift(p,"fossil") else Journal.SENSE_LENGTH)+(2. if skill("linger") else 0.)
 var scan_age:float:
     get:return maxf(.0,sense_duration-scanned) if scanned>0. else .0
 var can_edit:bool:
@@ -296,8 +297,10 @@ func save():
     save_pending=true
 
 func gain(amount:int,at:Vector2=Vector2.INF,show=true):
+    var points=Skills.earned(p)
     p.earned+=amount
     player.dna+=amount
+    if Skills.earned(p)>points:toast("Skill point earned","level",GOLD)
     if show:float_text(player.pos if at==Vector2.INF else at,"+%d DNA"%amount,SAGE,2.163)
 
 func heal(amount:float,show=false):
@@ -320,7 +323,7 @@ func refresh_stats():
     recovery.dash=(2.036 if form.tail=="plume" else 2.91)*(.75 if has("zephyr") else 1.)*(.85 if wanderer_gift("drifter") else 1.)
     if instinct("fleet"):recovery.dash*=.8
     recovery.call=Instincts.COOLDOWN.get(instinct_call,1.)
-    recovery.bite=.887 if form.mouth=="tusks" else .712
+    recovery.bite=(.887 if form.mouth=="tusks" else .712)*(.85 if skill("snap") else 1.)
     var frame=Frame.new(player.model)
     special.equip(self,frame)
     stride_scale=frame.length_factor*scale
@@ -513,7 +516,7 @@ func announce(k:String):
     if known(k):return
     p.seen.append(k)
     var title=fauna[k].name
-    var reward=16 if instinct("tracker") else 4
+    var reward=(12 if instinct("tracker") else 4)+(3 if skill("scholar") else 0)
     toast("Discovered %s   ·   +%d DNA"%[title,reward],"book",GOLD)
     record("Discovered "+title,"book")
     sound("reveal",1,.636)
@@ -706,8 +709,9 @@ func describe(a:Dictionary)->Dictionary:
                 return {"title":info.name,"verb":"Offer fruit","icon":"fruit","color":RED}
             if a.role=="young":return {"title":info.name+" yearling","verb":"Call" if ranges.job.get("chick")==a.id else "Greet","icon":"paw","color":SAGE}
             if a.role=="raider":return {"title":"Nest raider","verb":"Offer fruit","icon":"fruit","color":RED}
-            if a.role=="giant" and not a.ally and a.tame<=0 and not a.kind in p.friendships:return {"title":info.name,"verb":"Give 2 fruit","icon":"fruit","color":GOLD}
+            if a.role=="giant" and not a.ally and not Skills.charm_gap(self,a) and a.tame<=0 and not a.kind in p.friendships:return {"title":info.name,"verb":"Give 2 fruit","icon":"fruit","color":GOLD}
             if prowl.match_call(self,a) and a.kind not in p.friendships:return {"title":info.name,"verb":"Answer","icon":"sing","color":SAGE}
+            if Skills.charm_gap(self,a):return {"title":info.name,"verb":"Too wary:","icon":"lock","color":GOLD}
             var hostile=info.temper=="hunter" and a.tame<=0 and form.crown!="antlers" and not a.kind in p.friendships
             var friend=a.kind in p.friendships
             var verb="Pet" if a.ally else "Recruit" if friend and a.aggro<=0 else "Offer fruit" if hostile else "Sing to"
@@ -865,6 +869,31 @@ func call_ally(kind:String):
         return
     join(friend)
 
+
+func skill(key:String)->bool:
+    return key in p.skills
+
+func learn_skill(key:String)->bool:
+    if Skills.error(self,key):return false
+    p.skills.append(key)
+    refresh_stats()
+    if key=="hide":heal(15)
+    var row=Skills.INDEX[key]
+    record("Learned "+row[0],row[1])
+    sound("grow",1.12,.6)
+    pop(player.pos,"stars",16)
+    ring(player.pos,GOLD,2.1)
+    save()
+    return true
+
+# Changing your mind is free, but only where the lineage began.
+func forget_skills()->bool:
+    if not p.skills or not can_edit or not at_nest():return false
+    p.skills.clear()
+    refresh_stats()
+    sound("grow",.86,.5)
+    save()
+    return true
 
 func instinct(key:String)->bool:
     return key in p.instincts

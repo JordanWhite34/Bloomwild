@@ -122,6 +122,12 @@ func flight():
         tick(.06)
         check("Sense",w.scanned>5.)
         w.battle=.0
+    # Old enough to fit a third pair of legs.
+    w.p.level=3
+    w.p.stage=2
+    w.player.dna=80
+    w.refresh_stats()
+    w.refresh_goals()
     key(KEY_V)
     await get_tree().process_frame
     check("editor",is_instance_valid(edit))
@@ -152,6 +158,8 @@ func flight():
     edit.s.stopped=true
     for i in 2:await get_tree().process_frame
     await snap("parts")
+    edit.act("category:All")
+    await get_tree().process_frame
     var from=find_ui("detail:strider")
     var place=edit.s.global_position+edit.s.mapped(edit.s.actor.r.core)
     var target=from.get_global_rect().get_center()
@@ -170,10 +178,10 @@ func flight():
     print("after drop ",edit.w.ornaments.size()," ",edit.w.price," ",edit.w.draft.form.mouth)
     check("real drag",grabbed and edit.w.ornaments.size()==1 and edit.w.ornaments[0].type=="strider")
     await snap("drop")
-    check("purchase price",edit.w.price==30)
+    check("purchase price",edit.w.price==Wild.book.parts.shears.price+Wild.book.parts.part_strider.price)
     var current_dna=w.player.dna
     edit.act("apply")
-    check("live evolution",not is_instance_valid(edit) and w.player.model.form.mouth=="shears" and w.player.dna==current_dna-30)
+    check("live evolution",not is_instance_valid(edit) and w.player.model.form.mouth=="shears" and w.player.dna==current_dna-Wild.book.parts.shears.price-Wild.book.parts.part_strider.price)
     tick(.06)
     await snap("changed")
     if short_mode:await shutdown_test();return

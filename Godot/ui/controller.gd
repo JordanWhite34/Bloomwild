@@ -192,7 +192,7 @@ func menu_action(game,k:int):
         if game.page!="rest" and not game.panels.nav.key:issue(game,KEY_TAB)
         issue(game,AXES[k])
     elif k==JOY_BUTTON_A:
-        if not game.panels.nav.key and game.page not in ["pause","complete","faint","album","race","tailwind"]:
+        if not game.panels.nav.key and game.page not in ["pause","complete","faint","album","race","tailwind","intro"]:
             issue(game,KEY_TAB)
         else:issue(game,KEY_ENTER)
     elif k in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:

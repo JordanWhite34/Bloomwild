@@ -1,4 +1,7 @@
 extends "res://tests/moves.gd"
+func cost(list:Array)->int:
+    return list.reduce(func(sum,id):return sum+int(Wild.book.parts[id].price),0)
+
 func shot(id:String):
     await get_tree().process_frame
     await get_tree().process_frame
@@ -43,38 +46,38 @@ func exercise():
         check("tab "+id,e.moves.browse==id)
         if not quick or id in ["brace","scoop"]:await shot(id)
     await press_ui("move:fit:part_plumes")
-    check("auto insert",e.modal=="" and e.w.draft.get("technique")=="dance" and e.w.price==5 and e.page=="Details")
+    check("auto insert",e.modal=="" and e.w.draft.get("technique")=="dance" and e.w.price==cost(["part_plumes"]) and e.page=="Details")
     check("one undo",e.w.prior.size()==1)
     e.act("undo")
     check("restored",not e.w.is_dirty)
     e.act("redo")
-    check("redo",e.w.draft.technique=="dance" and e.w.price==5)
+    check("redo",e.w.draft.technique=="dance" and e.w.price==cost(["part_plumes"]))
     await get_tree().process_frame
     await press_ui("open_moves")
     check("best fit",e.modal=="moves" and e.moves.browse=="dance")
     await press_ui("move:tab:spit")
     await press_ui("move:fit:part_bladder")
-    check("sac",e.w.draft.technique=="spit" and e.w.price==21)
+    check("sac",e.w.draft.technique=="spit" and e.w.price==cost(["part_plumes","part_bladder"]))
     key(KEY_X)
     await get_tree().process_frame
     await press_ui("move:tab:rise")
     await press_ui("move:fit:wings")
-    check("mount wings",not e.modal and e.w.draft.form.back=="wings" and e.w.price==57 and e.w.draft.technique=="rise")
+    check("mount wings",not e.modal and e.w.draft.form.back=="wings" and e.w.price==cost(["part_plumes","part_bladder","wings"]) and e.w.draft.technique=="rise")
     await shot("wing")
     key(KEY_X)
     await get_tree().process_frame
     await press_ui("move:tab:pounce")
     await press_ui("move:fit:claws")
-    check("claws",e.w.price==71 and e.w.draft.technique=="pounce")
+    check("claws",e.w.price==cost(["part_plumes","part_bladder","wings","claws"]) and e.w.draft.technique=="pounce")
     key(KEY_X)
     await get_tree().process_frame
     await press_ui("move:tab:spit")
     await shot("choice")
     await press_ui("move:pick")
-    check("select an old move",e.w.price==71 and e.w.draft.technique=="spit")
+    check("select an old move",e.w.price==cost(["part_plumes","part_bladder","wings","claws"]) and e.w.draft.technique=="spit")
     var dna=w.player.dna
     await press_ui("apply")
-    check("bought once",not edit and w.player.dna==dna-71 and w.special.active=="spit")
+    check("bought once",not edit and w.player.dna==dna-cost(["part_plumes","part_bladder","wings","claws"]) and w.special.active=="spit")
     tick(.11)
     await shot("wheel")
     var t=inspect("technique")

@@ -7,6 +7,9 @@ var e:Editor
 var game:World
 var graphics=false
 
+func cost(list:Array)->int:
+    return list.reduce(func(sum,id):return sum+int(Wild.book.parts["part_"+id].price),0)
+
 func capture(tag:String):
     for j in 4:await get_tree().process_frame
     if graphics:
@@ -17,9 +20,13 @@ func capture(tag:String):
 func _ready():
     graphics=DisplayServer.get_name()!="headless"
     game=World.new()
+    # Extra legs belong to a grown animal with some DNA saved.
+    game.p.level=3
+    game.player.dna=100
+    game.refresh_stats()
     e=Editor.new()
     add_child(e)
-    e.setup(game.player,1,"Details")
+    e.setup(game.player,3,"Details")
     e.s.stopped=true
     e.s.t=1.273
     e.s.show_angle("Side")
@@ -30,7 +37,7 @@ func _ready():
     print(at)
     assert(at.zone=="body")
     e.place_detail("strider",at)
-    assert(e.w.price==14)
+    assert(e.w.price==int(Wild.book.parts.part_strider.price))
     await capture("legs")
     e.act("action:Walk")
     e.s.stopped=true
@@ -45,26 +52,27 @@ func _ready():
     assert(attach.zone=="leg0")
     e.place_detail("spikes",attach)
     await capture("knee")
-    assert(e.w.price==21)
+    assert(e.w.price==cost(["strider","spikes"]))
     e.act("copy")
-    assert(e.w.price==21)
+    assert(e.w.price==cost(["strider","spikes"]))
     e.act("undo")
     e.act("detail:horns")
-    assert(e.w.price==27)
+    assert(e.w.price==cost(["strider","spikes","horns"]))
     await capture("animal")
     e.act("cost")
     await capture("summary")
     e.act("cancel_modal")
     var model=Design.clean(e.w.draft)
     assert(model.decorations.size()==3 and game.evolve(model,"Aurel"))
-    assert(game.p.mutations==3 and game.player.dna==3)
-    assert(game.evolve(model,"Sorna") and game.player.dna==3)
+    assert(game.p.mutations==3 and game.player.dna==100-cost(["strider","spikes","horns"]))
+    assert(game.evolve(model,"Sorna") and game.player.dna==100-cost(["strider","spikes","horns"]))
     e.act("detail:maw")
     e.act("action:Bite")
     e.s.clock=.3
     e.s.stopped=true
     e.s.show_angle("Head")
     await capture("jaws")
+    game.player.dna=3
     assert(not game.evolve(e.w.draft,"Taro"))
     if not graphics:
         for type in Store.OPTIONS:

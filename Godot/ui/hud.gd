@@ -5,6 +5,7 @@ const Bust=preload("res://ui/specimen.gd")
 const Journal=preload("res://simulation/journey.gd")
 const Field=preload("res://ui/field_hud.gd")
 var field=Field.new()
+var coach=preload("res://ui/coach.gd").new()
 const ACTIONS=["bite","sing","dash","sense"]
 const KEYS=["1","2","3","4"]
 const COLORS=[Color("863f30"),Color("88612a"),Color("20665f"),Color("304e75")]
@@ -64,6 +65,7 @@ func setup(world:Sim,habitat:Habitat,effects:ShaderMaterial=null):
     vfx=effects
     w=world
     field.reset()
+    coach.reset(w)
     portrait_dirty=true
     danger=""
     clear_time=.0
@@ -149,6 +151,7 @@ func tick(dt:float):
     if w.orders.scouting and not w.outing.targets(w):
         var scout=w.orders.runner
         pin={"pos":scout.pos,"title":w.fauna[scout.kind].name,"icon":"paw","color":AU,"actor_id":scout.id}
+    coach.advance(self,dt)
     field.advance(self,dt)
     queue_redraw()
 
@@ -219,7 +222,9 @@ func _draw():
                     if not field.tree_prompt(self,false):field.yearling(self,false)
     else:
         duet()
-    if w.duet.is_empty():notifications(subtle)
+    if w.duet.is_empty():
+        coach.paint(self)
+        notifications(subtle)
     if not hover.is_empty() and hover in tips and hover==key_at(get_local_mouse_position()):
         tooltip(get_local_mouse_position()/unit,tips[hover])
 
@@ -333,6 +338,14 @@ func goal():
         glyph("adaptation",51,y+21,22.,AU)
         label("Instinct" if pad else "Choose an instinct",73,y+10.,16,AU if not h else IV,NUM,0,0)
         keycap("LT + Down" if pad else "K",175. if pad else 240.,y+10.,14,23)
+        y+=44.
+    elif w.Skills.ready(w.p) and w.can_edit:
+        y+=11.
+        var h=hit("skills",Rect2(29,y,246,43),"Open the skill tree")
+        slab(29,y,246,43,OLIVE if h else NIGHT,AU if h else Color("bfa078"),5)
+        glyph("level",51,y+21,22.,AU)
+        label("Spend a skill point",73,y+10.,16,AU if not h else IV,NUM,0,0)
+        if not pad:keycap("6",240.,y+10.,14,23)
         y+=44.
     if not w.ranges.offer.is_empty():
         var offer=w.ranges.offer
@@ -711,6 +724,10 @@ func world_labels(subtle=false,boss=false):
         var active_target=row[3]
         var color=RUST if row[2] or a.role=="raider" else JADE if a.ally or a.kind in w.p.friendships else AU if rare else IV
         var s=stats.name if a.has("ambush") or not a.role in ["young","raider"] else ("Yearling" if a.role=="young" else "Nest raider")
+        # Everyone's level, so a hard fight or a cold shoulder is no surprise.
+        if w.Skills.measured(w,a) and not a.kind in w.p.friendships:
+            s+="   Lv %d"%w.Skills.level(stats)
+            if not rare and not row[2] and w.Skills.charm_gap(w,a) and w.Skills.might_gap(w,a):color=K.MUTED
         var icon="crown" if a.role=="giant" else "claw" if a.role=="rogue" else "link" if a.ally else "heart" if a.kind in w.p.friendships else "alert" if row[2] else ""
         var px=18 if rare or active_target or row[2] else 15
         q.y-=12

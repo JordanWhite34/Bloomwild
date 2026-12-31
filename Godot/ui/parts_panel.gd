@@ -6,7 +6,9 @@ const Store=preload("res://simulation/parts.gd")
 const D=preload("res://simulation/designs.gd")
 const Moves=preload("res://simulation/moves.gd")
 const PAD=24
-const SORT=["All","Limbs","Jaws","Sense","Armor","Display"]
+const SORT=["Jaws","Sense","Limbs","Armor","Display","All"]
+const SORT_NAMES={"Jaws":"Mouths","Sense":"Senses","Display":"Detail"}
+const Body=preload("res://ui/body_parts.gd")
 
 static func show(e):
     var w=e.w
@@ -16,8 +18,9 @@ static func show(e):
     if e.part_page=="Edit" and item:
         var showing=e.handles and not (e.limb_page=="Tip" and item.get("type") in Store.MOVING_LIMBS)
         e.btn(body,"handles","Handles",e.aside-156,e.position_y-6,123,35,"quiet","eye" if showing else "hidden",showing,14)
-    var heading=Store.OPTIONS[item.type][0] if e.part_page=="Edit" and item else "Body parts"
-    e.heading(heading,"" if e.part_page=="Edit" and item else str(w.ornaments.size())+" / "+str(D.MAX_DETAILS)+" fitted")
+    var native=e.part_page=="Edit" and item.is_empty() and e.organ!=""
+    var heading=Body.ORGANS[e.organ][0] if native else Store.OPTIONS[item.type][0] if e.part_page=="Edit" and item else "Body parts"
+    e.heading(heading,"" if native or e.part_page=="Edit" and item else str(w.ornaments.size())+" / "+str(D.MAX_DETAILS)+" fitted")
     var toggles=["Shop","Edit","Attached","Saved"]
     e.choices("part_page",toggles,e.part_page,{"Edit":"Adjust","Saved":"Library"},4,36)
     if e.part_page not in ["Shop","Saved"]:e.pin_navigation()
@@ -29,30 +32,34 @@ static func show(e):
         # Keep all six filters visible without a second row competing with
         # the local navigation. Allocate spare width after measuring labels.
         var free=width
-        for key in SORT:free-=Kit.BOLD.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
+        for key in SORT:free-=Kit.BOLD.get_string_size(SORT_NAMES.get(key,key),HORIZONTAL_ALIGNMENT_LEFT,-1,14).x
         var left=float(PAD)
         for key in SORT:
-            var span=floorf(Kit.BOLD.get_string_size(key,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+free/SORT.size())
+            var span=floorf(Kit.BOLD.get_string_size(SORT_NAMES.get(key,key),HORIZONTAL_ALIGNMENT_LEFT,-1,14).x+free/SORT.size())
             var active=key==e.category
-            var filter_button=e.btn(body,"category:"+key,key,left,e.position_y,span,35,"tab","",active,14)
+            var filter_button=e.btn(body,"category:"+key,SORT_NAMES.get(key,key),left,e.position_y,span,35,"tab","",active,14)
             if active:filter_button.add_theme_color_override("font_color",Kit.GOLD)
             left+=span
         e.position_y+=45
         e.btn(body,"pair_new","Mirror "+("on" if e.mirror else "off"),PAD,e.position_y,134,33,"plain","mirror",e.mirror,13)
         var matches=0
         for id in Store.OPTIONS:
-            if e.category=="All" or Store.OPTIONS[id][1]==e.category:matches+=1
+            if e.category=="All" or Store.OPTIONS[id][1]==e.category and not id in Wild.Faces.DIETS:matches+=1
+        e.btn(body,"swap_parts","Replace "+("on" if e.swap_parts else "off"),PAD+141,e.position_y,134,33,"plain","switch",e.swap_parts,13,Kit.BOLD,"New eyes and ears take the place of the old ones. Turn off to add extra pairs.")
         var caption="%d parts"%matches if matches!=1 else "1 part"
-        Kit.text(body,caption,PAD+143,e.position_y,width-143,33,14,Kit.MUTED,Kit.FONT,2)
+        if width>360:Kit.text(body,caption,PAD+283,e.position_y,width-283,33,14,Kit.MUTED,Kit.FONT,2)
         e.position_y+=49
         e.pin_navigation()
+        if e.category!="All":
+            Body.tiles(e,Body.groups(e.category))
+            e.heading("Add more")
         var cw=floor((width+7.)/3.)
         var h=107.
         var i=0
         var items=Store.types(w.draft)
         for id in Store.OPTIONS:
             var spec=Store.OPTIONS[id]
-            if e.category!="All" and spec[1]!=e.category:continue
+            if e.category!="All" and (spec[1]!=e.category or id in Wild.Faces.DIETS):continue
             var real=Store.shop_name(id)
             var owned=real in w.owned
             var chosen=id in items
@@ -83,8 +90,10 @@ static func show(e):
             if chosen:Kit.icon(tile,"check",cw-30,6,16,Kit.GOLD)
             i+=1
         e.position_y+=ceil(i/3.)*(h+7)+9
+        if e.category=="All":Body.tiles(e,Body.groups("All"))
         e.note("Buy each type once. Mirror it, duplicate it or reuse it in later designs for free. DNA is spent when you apply changes.",77)
     elif e.part_page=="Attached":
+        Body.listing(e)
         if w.ornaments.is_empty():
             e.note("Choose a part from the shop to start building.")
             e.btn(body,"part_page:Shop","Browse body parts",PAD,e.position_y,width,43,"primary","grid")
@@ -101,7 +110,10 @@ static func show(e):
             e.position_y+=88
     else:
         if item.is_empty():
-            e.note("Choose an attached part to adjust its size and position, or drag a new part from the shop.",68)
+            if native:
+                Body.panel(e)
+                return
+            e.note("Click a part of the animal to change it, or drag a new one from the shop.",68)
             e.btn(body,"part_page:Shop","Choose a part",PAD,e.position_y,width,41,"primary","plus")
             e.position_y+=52
             return

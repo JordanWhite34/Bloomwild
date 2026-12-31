@@ -214,7 +214,7 @@ func move(dt:float):
     var relief=Journal.CLIMB_RELIEF if climb>0. and not trial and Journal.path_gift(p,"practice") else .0
     var effort=climb*(1.-relief)
     var drive=1. if sprint else .0
-    var recovery_rate=19.2*(1.-.82*effort)
+    var recovery_rate=19.2*(1.-.82*effort)*(1.2 if skill("stride") else 1.)
     var current=b.swim and ranges.inlets.pull>.0
     if sprint and not racing and b.gust<=0. and not current and not Legacies.near_settlers(self):
         var drain=(6.6 if form.feet=="six" else 13.2)*(.75 if fitted("strider") else 1.)*(.6 if instinct("fleet") else 1.)
@@ -396,7 +396,7 @@ func hunger(dt:float):
         var rate={"Normal":1.,"Story":.637,"Wild":1.341}[Wild.settings.difficulty]
         player.food=maxf(0.,player.food-loss*rate)
     if battle<=0.:
-        var speed=(2.411 if has("mippit") else 1.)*(1.5 if wanderer_gift("sentinel") else 1.)
+        var speed=(2.411 if has("mippit") else 1.)*(1.5 if wanderer_gift("sentinel") else 1.)*(1.4 if skill("mend") else 1.)
         if player.food>45:heal(dt*(2.4 if player.food>79 else .794)*speed)
         if form.crown=="cap" and night:heal(dt*2.872)
         if instinct("tide") and b.swim:heal(dt*5.)
@@ -432,9 +432,9 @@ func discover_zone(dt:float):
         region=where
         if not where in p.zones:
             p.zones.append(where)
-            gain(9)
+            gain(6)
             sound("reveal")
-            banner(Wild.book.regions[where].name,"Habitat discovered   ·   +9 DNA","leaf")
+            banner(Wild.book.regions[where].name,"Habitat discovered   ·   +6 DNA","leaf")
             record("Reached "+Wild.book.regions[where].name,"leaf")
             save()
 

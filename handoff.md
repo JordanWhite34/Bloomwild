@@ -1,6 +1,8 @@
 # Bloomwild handoff
 
-**Status.** The wildlife album is finished and the full headless suite passes, 222 of 222 scenes. The project identifies itself as 1.10.0. No new release has been published. Open items below need an Apple Silicon Mac, a person at the controls, or a decision.
+**Status.** The wildlife album is finished and the full headless suite passes, 225 of 225 scenes. The project identifies itself as 1.10.0. No new release has been published. Open items below need an Apple Silicon Mac, a person at the controls, or a decision.
+
+**Latest changes, from the first Mac playtest.** New lineages start with a tutorial. Footsteps were rebuilt and are quieter. There are four skill trees on key 6. Animals have levels, and Charm and Might decide which ones you can befriend or bring down. DNA is harder to earn and strong parts unlock later. The Parts shop now replaces the original mouth, eyes, ears, nose, crest, back, feet and tail. The footsteps were judged by measurement only, so they still need a listen on a Mac.
 
 ## Where to resume
 

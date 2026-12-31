@@ -183,6 +183,9 @@ static func unpack(raw)->World:
     p.trophies=pick(progress.get("trophies"),game.Ranges.TITANS.keys())
     for key in ["eaten","met","defeated","friends","earned","mutations","rescued","catches","songBest","songs","nightHunts","events"]:
         p[key]=int(number(progress.get(key),0,10000000,0))
+    p.skills=game.Skills.sanitize(progress.get("skills"),p)
+    # A lineage from before the walkthrough gets it only near the beginning.
+    p.lesson=int(number(progress.get("lesson",0 if p.stage<2 else -1),-1,32,-1))
     for key in ["distance","bestTime","elapsed","glided","longestGlide"]:p[key]=number(progress.get(key),0,1000000000,0)
     var fishing=progress.get("shoal_rest")
     if fishing is Dictionary:

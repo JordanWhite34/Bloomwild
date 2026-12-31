@@ -218,6 +218,9 @@ TESTS = {
     "family_lens": r"^Family camera [1-9]\d* checks, 0 failures$",
     "outings": r"^Outings [1-9]\d* checks, 0 failures$",
     "home": r"^Home [1-9]\d* checks, 0 failures$",
+    "skills": r"^Skill tests done [1-9]\d* checks$",
+    "body_parts": r"^done\s+([1-9]\d*)/\1\s+errors=0$",
+    "tutorial": r"^done\s+([1-9]\d*)/\1\s+errors=0$",
     "instincts": r"^Instinct tests done [1-9]\d* checks$",
     "journey": "^OK$",
     "routes": r"^Routes [1-9]\d* checks, 0 failures$",
@@ -283,12 +286,12 @@ def run(command, env, cwd, name, args, success, verbose):
     start = time.monotonic()
     print(f"{name:<15}", end=" ", flush=True)
     cmd = command + args + ["--", "--qa"]
-    if name in ("row_tools", "song_controls", "reef_trial", "priming", "reef_controls", "saltspring", "feedback", "first_choices", "first_outings", "listening", "river_stone", "sleep", "moonpool", "skyward", "treetops", "riverbank", "auto_field", "first_steps", "milestones", "shell_gardens", "recovery", "homeward", "rematch", "provisions", "pilot", "guide_controls", "gamepad", "menu_controls", "rest_stops", "nursery", "stocks", "settlement", "proving", "epicbook", "field_hud", "album", "studies", "rare_album", "hatch", "arrival", "presentation", "passage", "raids"):
+    if name in ("row_tools", "song_controls", "reef_trial", "priming", "reef_controls", "saltspring", "feedback", "first_choices", "first_outings", "listening", "river_stone", "sleep", "moonpool", "skyward", "treetops", "riverbank", "auto_field", "first_steps", "milestones", "shell_gardens", "recovery", "homeward", "rematch", "provisions", "pilot", "guide_controls", "gamepad", "menu_controls", "rest_stops", "nursery", "stocks", "settlement", "proving", "epicbook", "field_hud", "album", "studies", "rare_album", "hatch", "arrival", "presentation", "tutorial", "body_parts", "passage", "raids"):
         cmd.append("--manual")
     if name=="launch":cmd.extend(["--manual","--opening","--hatch"])
     if name=="wild_types":
         cmd.append("audit")
-    if name in ("hatch", "arrival", "presentation"):
+    if name in ("hatch", "arrival", "presentation", "tutorial"):
         cmd.append("--hatch")
     try:
         result = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE,

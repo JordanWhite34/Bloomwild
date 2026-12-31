@@ -19,6 +19,7 @@ func map_meals():
     choosing.choose("stalker")
     tick(.24)
     key(KEY_ENTER)
+    panels.activate("tutorial_skip")
     tick(.285)
     await get_tree().process_frame
     check("start at river",not choosing and not w.started and w.player.pos.distance_to(Wild.Continent.ENTRY)<.02)
@@ -77,6 +78,10 @@ func map_meals():
     check("parts opens at Shop",is_instance_valid(edit) and edit.page=="Details" and edit.part_page=="Shop")
     if not edit:return
     await snap("bank-shop")
+    edit.act("category:Sense")
+    for i in 3:await get_tree().process_frame
+    edit.bar.ensure_control_visible(find_ui("detail:eyes"))
+    for i in 3:await get_tree().process_frame
     var dna=w.player.dna
     await press_ui("detail:eyes")
     check("single click equips a part",edit.w.price==4 and not edit.w.ornaments.is_empty())

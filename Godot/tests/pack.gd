@@ -130,7 +130,7 @@ func gift():
         if not w.orders.runner:break
         w.update(DT)
     await pack_frame("shared","resting")
-    check("paid on arrival",w.p.eaten==1 and w.player.fruits==1 and w.player.dna>=dna+3)
+    check("paid on arrival",w.p.eaten==1 and w.player.fruits==1 and w.player.dna>=dna+2)
     check("Reedhare gift",w.player.food>70. and w.has(guide))
     check("normal regrowth",bush.timer>47.6 and bush.timer<=48.)
     check("no stray prop",not fruit or not fruit.visible)

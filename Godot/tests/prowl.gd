@@ -277,6 +277,9 @@ func memories():
 
 func choice():
     var phase=w.prowl
+    # Strong enough to hunt this one, still a step short of its trust.
+    w.p.level=w.Skills.level(w.fauna[hunter.kind])
+    w.refresh_stats()
     pose(hunter,calm,9.4)
     w.player.fruits=0
     wait_for(.79)

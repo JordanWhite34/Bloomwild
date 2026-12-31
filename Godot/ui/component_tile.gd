@@ -7,6 +7,7 @@ var component:String
 var carried=false
 var assembly:Array=[]
 var record=-1
+var organ=false
 
 func _gui_input(event:InputEvent):
     if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
@@ -15,5 +16,6 @@ func _gui_input(event:InputEvent):
 
 func equip(editor):
     if carried:return
-    if record>=0:editor.act("place_craft:"+str(record))
+    if organ:editor.act("organ:"+component)
+    elif record>=0:editor.act("place_craft:"+str(record))
     else:editor.act("detail:"+component)

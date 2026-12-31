@@ -77,7 +77,7 @@ func _ready():
         assert(Templates.caption(id) and Templates.name_of(id))
         assert(ResourceLoader.exists("res://assets/plates/"+Templates.plate(id)+".webp"))
         assert(borrowed.decorations.size()==1 and borrowed.decorations[0].type=="talon")
-        assert(Templates.cost(borrowed,lab)[0]==6)
+        assert(Templates.cost(borrowed,lab)[0]==int(Wild.book.parts.part_talon.price))
         for version in [full,borrowed]:
             var mesh=Sculpt.new().run(version,2)
             assert(mesh.verts>400 and mesh.polys>200)

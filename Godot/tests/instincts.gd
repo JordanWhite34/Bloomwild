@@ -102,7 +102,7 @@ func _ready():
     check(w.learn("tracker") and w.party.size()==2,"smaller party")
     var dna=w.player.dna
     w.consume(w.closest_food(200.,"fossil"))
-    check(w.player.dna==dna+30,"digging")
+    check(w.player.dna==dna+12,"digging")
     check(w.learn("bound"),"bound")
     w.act("jump");w.act("jump");w.act("jump")
     check(w.b.jumps==2,"bonus jump")

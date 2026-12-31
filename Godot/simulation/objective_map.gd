@@ -50,7 +50,7 @@ static func animal_at(w,a:Dictionary)->Dictionary:
 static func nearby(w,kind:String)->Dictionary:
     var filter="unknown" if kind=="discover" else "new_friend" if kind in ["bonds","friend"] else "wild"
     var a=w.closest_beast(Wild.SPAN,filter)
-    if a and w.tracked_animal(a.id) and not (kind=="bonds" and a.kind in w.p.past_bonds):return animal_at(w,a)
+    if a and w.tracked_animal(a.id) and not (kind in ["bonds","friend"] and w.Skills.charm_gap(w,a)) and not (kind=="bonds" and a.kind in w.p.past_bonds):return animal_at(w,a)
     # A near raider, crossing adult or skybound animal must not obscure
     # another approachable species. Never send the player to a stale pin.
     var best=INF
@@ -58,7 +58,7 @@ static func nearby(w,kind:String)->Dictionary:
     for b in w.animals:
         if not w.tracked_animal(b.id):continue
         if filter=="unknown" and w.known(b.kind):continue
-        if filter=="new_friend" and b.kind in w.p.friendships:continue
+        if filter=="new_friend" and (b.kind in w.p.friendships or w.Skills.charm_gap(w,b)):continue
         if kind=="bonds" and b.kind in w.p.past_bonds:continue
         var d=b.pos.distance_squared_to(w.player.pos)
         if d<best:

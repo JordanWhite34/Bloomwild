@@ -1380,6 +1380,10 @@ if __name__ == "__main__":
         section()
         print(section.__name__,len(bank),flush=True)
     encode(opt.bank)
+    # Softer paws replace the drafts from steps(), which still runs first so
+    # that every later section draws the same random numbers.
+    import footsteps
+    footsteps.install(opt.bank)
     envelopes(opt.bank)
     if opt.preview:
         review(opt.preview)

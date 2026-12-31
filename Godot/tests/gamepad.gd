@@ -96,7 +96,10 @@ func flight():
     check("no preview save",not first_saved and Archive.overview(save_slot).is_empty())
     await press_btn(JOY_BUTTON_A)
     for i in 4:clocks()
-    check("play",not choosing and hud.pad)
+    check("play",not choosing and hud.pad and page=="intro")
+    await press_btn(JOY_BUTTON_A)
+    check("start the tutorial with A",not page and w.p.lesson==0)
+    hud.coach.lesson.skip(w)
     var hatchling=Archive.resume(save_slot)
     check("controller hatch persisted",first_saved and hatchling and hatchling.player.name==w.player.name and hatchling.player.dna==w.player.dna and hatchling.player.model==w.player.model)
     var pos0=w.player.pos
@@ -222,8 +225,7 @@ func flight():
     w.b.stun=.0
     await press_btn(JOY_BUTTON_BACK)
     await get_tree().process_frame
-    await press_btn(JOY_BUTTON_DPAD_LEFT)
-    await press_btn(JOY_BUTTON_DPAD_DOWN)
+    for i in 2:await press_btn(JOY_BUTTON_DPAD_RIGHT)
     check("evolve focus",panels.nav.key=="quick:evolve")
     await press_btn(JOY_BUTTON_A)
     await get_tree().process_frame

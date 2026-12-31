@@ -13,6 +13,7 @@ An offline, single-player creature adventure on Starfall. Grow a lineage from it
 - Choose one of six ancestors. The starter budget is 30 DNA. Press **1–6** to preview each animal, drag to turn, scroll to zoom and press **Space** to hear its call. Name your species, then press **V** to customize or **Return** to hatch. You only pay for the parts in the animal you take into the wild. The camera makes room for longer tails when you hatch.
 - Head toward the fruit beside your nest. Press **F** to eat, then use **Q** to reveal nearby tracks and food. Go looking for the small warren. **L** shows what your current rank needs.
 - Select a wild adult and sing with **2**. Listen, then answer on **1**, **2** and **3**. **R** replays the call during a song. Outside a song it offers a sunfruit. A gift, lyre antlers or an answer to its own call can put a hunter at ease. Take two fruits for a giant. You can also hunt with **1**.
+- A new lineage opens with a short tutorial. Each step waits until you try it. Skip it at any time, or replay it from **H**.
 - Press **V** in safety. Build on your existing animal or try a body plan. **Apply** brings the design into the world and spends the quoted DNA. Visiting wild species adds their shapes to the gallery. The parts included in a starter do not tick off the first builder goal. You can buy your own additional part at hatching or later.
 - Open **M**, select a location and mark it or choose **Walk here**. A dashed gold line shows the walking sections and a solid blue line shows swimming. The paw and wave icons at the bottom give the distance for each. When tracking a roaming animal, your route follows the subject and stops short so you can approach on your terms. Manual movement cancels a route and keeps the pin. A spiral marks a fossil. Approach and press **E** to dig. Nests have their own discoveries and time-limited encounters.
 - In **J**, review a new species, invite an ally or open **Studies**. Your first successful photo for each study earns DNA. At rank two, bring fruit to your own nest to raise a yearling. Choose an instinct with **K** at each new rank and change it later at home.
@@ -40,6 +41,17 @@ An offline, single-player creature adventure on Starfall. Grow a lineage from it
 - **Revisit your past.** Select a finished chapter in **Journey** with **L**. Choose your animal’s name on its picture to inspect the exact design that completed that chapter. The studio works from a copy. You can still try a different ancestor, undo changes or leave without applying them.
 - **Keep exploring.** Take the family home at the end of the story. Tracking **Learn six field calls** leads you to an adult whose call you haven’t collected. Finish it for **Keen hearing**, which extends the reach of your contact call by 40 metres. **Call a Veilray** marks a pool where you can try night swimming. Then open **New goals** to find the species you missed, learn more body moves, fill the field album and earn permanent gifts for this lineage.
 
+
+## Growing stronger
+
+Each wild animal shows its level beside its name, from 1 to 6.
+
+- **Charm** is the highest level you can befriend. **Might** is the highest level you can bring down. Both rise with your own level, up to 2 more from the parts you wear and 1 from a skill. See both in **Skills**.
+- An animal above your Charm won’t listen and won’t take your fruit. Above your Might, your bites barely hurt it and its attacks hurt more.
+- Press **6** for four small skill trees: Body, Hunt, Kinship and Senses. All the DNA you earn adds up to skill points, even after you spend it. Relearn everything for free at your nest.
+- DNA comes from new discoveries, new friends, first hunts and goals. Food only pays while you’re hungry, and hunting the same species again pays a quarter.
+- Stronger body parts unlock at higher levels and cost more.
+
 ## Controls
 
 | Action | Input |
@@ -55,6 +67,7 @@ An offline, single-player creature adventure on Starfall. Grow a lineage from it
 | Bite, sing, dash, use a learned call | 1 or right-click, 2, 3, 5 |
 | Use the current body move, switch to the next fitted move | X, Z |
 | Order a companion to fetch fruit or fall back in battle | G |
+| Skills | 6 |
 | Builder, instincts | V, K |
 | Map, field guide, journey, pouch | M, J, L, B or I |
 | Sleep until sunrise or nightfall at home or a shelter | N |
@@ -177,6 +190,8 @@ The parent and yearling join the new nest and a starberry patch grows nearby. Yo
 - Choose **Paint → Colors → Feathers** and adjust **Feather length** to grow the plumage on the head, legs and body. To tune a feathered wing, open **Anatomy → Wings**. The feather rows on its underside fold against the body at rest.
 - For direct changes, open **Anatomy** and press **R** to reshape the body by dragging it. Use **S** for the sculpt brush. The bracket keys change brush size. Option-drag to orbit while working.
 - **Anatomy → Tail → Rudder** turns a tail into a swimming blade. Extend it and increase fin depth and sway to push more water. Limbless animals such as the Tide viper get the largest boost. Play **Swim** to see the change in dive speed. Map routes account for your creature’s swimming ability when choosing a crossing.
+- **Parts** covers the whole body. Drop a mouth on the face to replace the old one. Eyes, ears, noses, crests, backs, feet and tails swap the same way. Click any body part on the animal to resize, change or remove it. Drag the eyes or ears to move them, or pull them off the head to remove them. Turn off **Replace** to add extra eyes and ears instead.
+- Added parts come off when you drag them clear of the body. Turn the wheel over a selected part to resize it. Every step can be undone. An animal always keeps one mouth.
 - **Traits** sets the primary mouth, legs, back, crown and tail. **Parts** gives you individual attachments. Drag a part onto the surface of the animal or an existing part. Toggle mirroring for a pair or a single detail. Select a mounted part to adjust its angle, size or position. Use F to focus it, Command-D to duplicate it and Delete to remove it.
 - Add a second pair of eyes or long eye stalks to any surface. The extra eyes blink, look around and share your chosen pupil shape. Details placed on an eyelid follow its movement.
 - On horns, antlers, spines and 24 other parts use **Adjust → Shape**. Pull handle 1 to bend the middle. Pull handle 2 to extend or curve the tip. The small arrow changes girth at the selected point. Orbit to adjust another axis. Use **Spiral** to twist the surface, or start with one of the four curves. Extra parts you put there follow the changing surface.

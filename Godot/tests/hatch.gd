@@ -81,6 +81,8 @@ func flight():
         check("founder plus attachment",edit.w.price==22)
         edit.act("apply")
         await get_tree().process_frame
+    check("introduction first",page=="intro")
+    panels.activate("tutorial_skip")
     tick(.2)
     await snap("first-hatch")
     check("enter from editor",not choosing and not edit and not page and hud.visible and w.player.name=="Sava")

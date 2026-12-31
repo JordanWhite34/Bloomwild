@@ -144,9 +144,9 @@ func first_steps():
     check(w.p.friends>=1,"friend")
     if error:return
     var body=w.player.model.duplicate(true)
-    body.decorations.append(Genome.ornament("strider",true,0))
-    body.decorations.append(Genome.ornament("maw",false,1))
-    body.form.tail="lantern"
+    # What a careful player can really afford at level two.
+    body.decorations.append(Genome.ornament("horns",true,0))
+    body.decorations.append(Genome.ornament("fang",true,1))
     check(w.evolve(body,"Kael"),"buy")
     check(w.p.stage==2 and w.player.name=="Kael","stage two")
     round_trip()

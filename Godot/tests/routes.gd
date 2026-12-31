@@ -73,9 +73,8 @@ func opening():
     check(w.p.friends>=1,"first bond")
     if error:return
     var body=w.player.model.duplicate(true)
-    body.decorations.append(Genome.ornament("strider",true,0))
-    body.decorations.append(Genome.ornament("maw",false,1))
-    body.form.tail="lantern"
+    body.decorations.append(Genome.ornament("talon",true,0))
+    body.decorations.append(Genome.ornament("plumes",true,1))
     check(w.evolve(body,"Kael") and w.p.stage==2,"adapt")
     round_trip()
     if branch=="events":brood()

@@ -63,17 +63,21 @@ func health():
     var w=Sim.new()
     var model=w.player.model.duplicate(true)
     model.decorations.append(Design.ornament("sails",true,0))
+    w.p.level=2
+    w.refresh_stats()
+    var base=w.health_max
+    var grown=(base+5.)/base
     w.player.health=14.
-    check(w.evolve(model,"Reed") and w.health_max==105,"acquire a health part")
-    check(is_equal_approx(w.player.health,14.7),"fractional health survives a larger body")
+    check(w.evolve(model,"Reed") and w.health_max==base+5.,"acquire a health part")
+    check(is_equal_approx(w.player.health,14.*grown),"fractional health survives a larger body")
     var dna=w.player.dna
     for i in 8:
         w.evolve(Wild.book.base,"Reed")
         w.evolve(model,"Reed")
-    check(is_equal_approx(w.player.health,14.7) and w.player.dna==dna,"free refits never heal")
+    check(is_equal_approx(w.player.health,14.*grown) and w.player.dna==dna,"free refits never heal")
     w.player.health=102.5
     w.evolve(Wild.book.base,"Reed")
-    check(is_equal_approx(w.player.health,102.5*100./105.),"smaller body preserves the unclamped fraction")
+    check(is_equal_approx(w.player.health,102.5/grown),"smaller body preserves the unclamped fraction")
     w.evolve(model,"Reed")
     check(is_equal_approx(w.player.health,102.5),"returning to the larger body restores that fraction")
     w.heal(w.health_max)

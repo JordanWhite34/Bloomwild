@@ -21,6 +21,7 @@ func interact(a:Dictionary,intent:String=""):
             # Check before walking into a hunter's reach. Payment still
             # happens on arrival and cancellation never spends a fruit.
             if a.tame<=0. and not a.boss and a.role not in ["young","raider"] and not a.has("crossing"):
+                if refuses(a):return
                 if (intent=="offer" or needs_gift(a,prowl.match_call(self,a))) and not has_gift(a):return
         approach(a.pos,a,intent)
         return
@@ -329,6 +330,9 @@ func snack()->bool:
     save()
     return true
 
+const FIRST_MEALS=3
+const APPETITE=70.
+
 func consume(f:Dictionary):
     if f.timer>0:return
     reached_object(f)
@@ -339,7 +343,7 @@ func consume(f:Dictionary):
         f.timer=INF
         if f.id in p.fossils:return
         p.fossils.append(f.id)
-        gain(((20 if form.tail=="lantern" else 15)+(5 if feeding("nut") else 0))*(2 if instinct("tracker") else 1)+(2 if has("scoria") else 0),f.pos)
+        gain(((9 if form.tail=="lantern" else 6)+(3 if feeding("nut") else 0))*(2 if instinct("tracker") else 1)+(2 if has("scoria") else 0)+(3 if skill("scholar") else 0),f.pos)
         toast("Fossil unearthed   ·   %d of %d"%[p.fossils.size(),fossil_count],"shell")
         sound("dig")
         pop(f.pos,"stars",18,.83)
@@ -352,14 +356,17 @@ func consume(f:Dictionary):
         var beak=fruit and form.mouth=="beak"
         f.timer=INF if meat else 48. if fruit else 65.
         orchard.regrow(f)
-        player.food=minf(100.,player.food+(8 if wanderer_gift("leviathan") else 0)+(47 if meat else (24 if has("tallow") else 19) if berry else 27)+(10 if fruit and has("puffle") else 0)+(9 if not meat and fitted("proboscis") else 0))
+        # A meal teaches the body something only while it needs feeding. The
+        # island regrows fruit all day, so a full stomach must not pay.
+        var nourishing=p.eaten<FIRST_MEALS or player.food<APPETITE
+        player.food=minf(100.,player.food+(8 if wanderer_gift("leviathan") else 0)+(47 if meat else (24 if has("tallow") else 19) if berry else 27)+(10 if fruit and has("puffle") else 0)+(9 if not meat and fitted("proboscis") else 0)+(6 if not meat and skill("forage") else 0))
         heal((25 if meat else 42 if berry else 24 if beak else 12)+(10 if not meat and instinct("fruit") else 0),true)
         if fruit:
             if outing.active:outing.forage(self,f)
             p.eaten+=1
             player.fruits=mini(9,player.fruits+(2 if instinct("fruit") else 1))
             if p.eaten==1:toast("Saved a sunfruit to offer as a gift","fruit",GOLD)
-        gain((6 if meat else 4 if berry else 5 if beak else 3)+(3 if meat and fitted("maw") else 1 if fruit and fitted("beaklet") else 0),f.pos)
+        if nourishing:gain((4 if meat else 3 if berry or beak else 2)+(3 if meat and fitted("maw") else 1 if fruit and fitted("beaklet") else 0),f.pos)
         sound("eat",rng.randf_range(.904,1.123))
         if berry:
             b.immunity=2.241
@@ -417,6 +424,7 @@ func needs_gift(a:Dictionary,answering:bool)->bool:
 # Only show the extra shortcut when it makes the gift described by
 # the context line. A separate selection or recent focus can own R.
 func offer_hint(a:Dictionary)->bool:
+    if Skills.charm_gap(self,a):return false
     if a.ally or a.has("crossing") or a.has("meeting"):return false
     if ranges.job.get("type") in ["defend","passage"]:
         return a.has("ambush") and is_same(a,closest_beast(400.,"raider"))
@@ -441,7 +449,7 @@ func offer(a:Dictionary):
         toast("Leave this challenge to try a peace offering","heart",GOLD)
         return
     if a.tame>0:sing_to(a);return
-    if not has_gift(a):return
+    if refuses(a) or not has_gift(a):return
     player.fruits-=gift_cost(a)
     a.tame=29.
     calm(a)
@@ -452,6 +460,19 @@ func offer(a:Dictionary):
     float_text(a.pos,"Calmed",PINK)
     save()
     sing_to(a)
+
+# Say what is missing before any fruit is spent.
+func refuses(a:Dictionary)->bool:
+    var gap=Skills.charm_gap(self,a)
+    if not gap:return false
+    var info=fauna[a.kind]
+    toast("%s is level %d   ·   Your Charm is %d"%[info.name,Skills.level(info),Skills.charm(self)],"lock",GOLD)
+    if a.id!=refused:
+        refused=a.id
+        toast("Level up, fit voice parts or learn Kinship skills","sing",PINK)
+    return true
+
+var refused=""
 
 func calm(a:Dictionary):
     a.aggro=0.
@@ -471,7 +492,7 @@ func sing_to(a:Dictionary):
         toast("Dodge the charge and jump the shockwave","alert",GOLD)
         return
     if a.role=="raider":ranges.distract(self,a);return
-    if a.role=="young":return
+    if a.role=="young" or refuses(a):return
     var answering=prowl.match_call(self,a)
     if not a.boss and a.tame<=0:
         if needs_gift(a,answering):
@@ -511,7 +532,7 @@ func start_song(a:Dictionary,title:String,length:int,rounds:int):
     cancel_route()
     selected={}
     duet={"animal":a,"title":title,"notes":Journal.melody(token,length,0),"heard":0,"reply":0,"mistakes":0,
-        "chances":2+special.duet_bonus(self,a)+(2 if instinct("mimic") else 0)+(1 if form.tail=="plume" else 0)+(1 if has("pipkin") else 0)+(1 if Wild.settings.difficulty=="Story" else 0),
+        "chances":2+special.duet_bonus(self,a)+(2 if instinct("mimic") else 0)+(1 if skill("ear") else 0)+(1 if form.tail=="plume" else 0)+(1 if has("pipkin") else 0)+(1 if Wild.settings.difficulty=="Story" else 0),
         "round":1,"rounds":rounds,"timer":.648,"phase":"listen","key":-1,"flash":0.,"token":token,
         "speed":Journal.beat(token,0,length,0),"wrong":-1,"pending":-1,
         "last_note":-1.,"interval":.0,"accents":[],"in_sync":false,
@@ -664,6 +685,9 @@ func update_song(dt:float):
                 save()
             if not d.animal.is_empty():bond(d.animal)
             if not trial.is_empty():trial_success()
+            if skill("chorus"):
+                heal(health_max,true)
+                for ally in party:ally.hp=float(fauna[ally.kind].health)
             b.happy=1.743
             b.peace=4.5
             battle=0.
@@ -673,7 +697,7 @@ func bond(a:Dictionary):
     var fresh=not a.kind in p.friendships
     if fresh:
         p.friendships.append(a.kind)
-        gain(8+2*int(info.notes)+(8 if instinct("mimic") else 0),a.pos)
+        gain(4+3*Skills.level(info)+(4 if instinct("mimic") else 0)+(3 if skill("welcome") else 0),a.pos)
         record("Befriended "+info.name,"heart")
     ranges.reveal(self,a,"Befriended")
     p.friends+=1
@@ -751,7 +775,7 @@ func attack(target:Dictionary={}):
         force*=2.
         ring(hit.pos,GOLD,1.97,.4)
     if prowl.ambush(self,hit):
-        force*=1.66 if night and instinct("slip") else 1.37
+        force*=(1.66 if night and instinct("slip") else 1.37)*(1.25 if skill("stalk") else 1.)
         float_text(hit.pos,"Ambush",GOLD,hit.size*1.89)
     elif night and instinct("slip") and hit.hp>=fauna[hit.kind].health and hit.aggro<=0.:
         force*=1.5
@@ -774,7 +798,15 @@ func strike(a:Dictionary,amount:float,source:String="bite"):
         if not guardian.exposed and source in ["dash","bite","spit"]:
             guardian.impact(self,a)
         factor=guardian.damage_scale(source)
+    # A companion fights at its own strength. Your jaws only get through
+    # a hide that you have grown strong enough to break.
+    var gap=Skills.might_gap(self,a) if source!="ally" else 0
+    if gap:
+        factor*=Skills.bite_scale(gap)
+        toast("%s is level %d   ·   Your Might is %d"%[info.name,Skills.level(info),Skills.might(self)],"shield",GOLD)
+    elif source=="bite" and not guarded and skill("finish") and a.hp<info.health/3.:factor*=1.4
     var loss=roundi(amount*factor)
+    if gap and amount>0.:loss=maxi(1,loss)
     if a.has("ambush"):loss=mini(loss,int(a.hp)-1)
     if loss<=0:return
     a.hp-=loss
@@ -811,12 +843,15 @@ func meat_at(a:Dictionary):
         "timer":0.,"temporary":true,"size":clampf(a.size,.79,1.191),"life":72.})
 
 func credit_hunt(a:Dictionary,after_dark:bool)->int:
+    var known_prey=a.kind in p.rivals
     p.defeated+=1
     ranges.reveal(self,a,"Defeated")
     if after_dark:p.nightHunts+=1
     if not a.kind in p.rivals:p.rivals.append(a.kind)
     var info=fauna[a.kind]
-    var reward=6+int(info.notes)*2
+    # The first hunt teaches the most. After that a carcass is mostly food.
+    var reward=3+3*Skills.level(info)
+    if known_prey:reward=ceili(reward*.25)
     gain(reward,a.pos)
     record("Hunted "+info.name,"claw")
     meat_at(a)
@@ -856,6 +891,9 @@ func damage(amount:float,kind:String,origin:Vector2=Vector2.INF):
     var hungry=kind=="hunger"
     if not hungry and (b.safe>0 or b.peace>0 or trial.is_empty() and at_nest()):return
     var scalar={"Story":.547,"Normal":1.,"Wild":1.311}[Wild.settings.difficulty]
+    if not hungry and kind in fauna and not trial and not ranges.job and not epic.active:
+        scalar*=Skills.wound_scale(maxi(0,Skills.level(fauna[kind])-Skills.might(self)))
+    if skill("stand") and player.health<health_max/3.:scalar*=.75
     var loss=maxi(1,roundi(amount*(1.-armor/100.)*scalar))
     if not hungry and p.cairn_cover and has("cairn"):
         p.cairn_cover=false

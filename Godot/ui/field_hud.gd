@@ -143,7 +143,7 @@ func advance(h,dt:float):
 # Wait for movement if the camera has not left the very first view.
 func next_tip(h)->String:
     var w=h.w
-    if not Wild.settings.hints:return ""
+    if not Wild.settings.hints or w.p.lesson>=0:return ""
     if w.outing.active or w.outing.offered(w) or w.dive.active or preload("res://ui/dive_meter.gd").offer(h):return ""
     if w.coldlight.guest or visiting(w):return ""
     if w.has_wings() and w.b.jump<3.7 and not w.b.glide and w.near.get("tag")=="spring" and not w.route and w.Updrafts.unoccupied(w):return "wind"
@@ -490,6 +490,11 @@ func objective(h):
         h.glyph("adaptation",x-11.,y+15.,17.,INK if active else SAND,true)
         h.label("Pick an instinct    LT + Down" if h.pad else "Choose an instinct    K",x+5.,y+4.,15,INK if active else SAND,h.NUM,0,3)
         y+=30.
+    elif w.Skills.ready(w.p) and w.can_edit:
+        var active=h.hit("skills",Rect2(x-23.,y,edge-x+34.,30.),"Open the skill tree  [6]")
+        h.glyph("level",x-11.,y+15.,17.,INK if active else SAND,true)
+        h.label("Spend a skill point    View" if h.pad else "Spend a skill point    6",x+5.,y+4.,15,INK if active else SAND,h.NUM,0,3)
+        y+=30.
     if w.ranges.offer:
         var info=w.ranges.offer
         var text="Track a nearby encounter  ·  "+w.ranges.dens[info.id].title
@@ -737,6 +742,7 @@ func action_strip(h):
 static func prompt_text(tip:Dictionary,a:Dictionary)->String:
     # Leave room for the action and the key on small screens. The home
     # icon and the selected animal's name already identify the target.
+    if a.tag=="animal" and tip.icon=="lock":return tip.title+" is too wary"
     if a.tag=="nest":return "Rest at home" if tip.verb=="Rest" else tip.verb
     if a.tag=="animal" and tip.icon=="fruit":
         return "Offer two sunfruit" if a.role=="giant" else "Offer sunfruit"

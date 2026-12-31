@@ -8,6 +8,7 @@ const Desk=preload("res://ui/studio.gd")
 const Workshop=preload("res://simulation/atelier.gd")
 const Design=preload("res://simulation/designs.gd")
 const Tile=preload("res://ui/component_tile.gd")
+const Body=preload("res://ui/body_parts.gd")
 const PAGES={"Anatomy":"bone","Parts":"claw","Traits":"adaptation","Paint":"palette"}
 const LABELS={"freckles":"Dapple","bands":"Stripes","blaze":"Blaze","plain":"Solid","marble":"Marble","rosettes":"Rosettes","saddle":"Saddle"}
 const BRUSHES={"solid":"Ink","soft":"Mist","scar":"Scar","erase":"Erase"}
@@ -90,7 +91,10 @@ const BLOOM_GIFTS={
 var paint_tab="Coat"
 var region_sliders={}
 var preset_buttons={}
-var category="All"
+var category="Jaws"
+var organ=""
+var swap_parts=true
+var carried_area={}
 var part_page="Shop"
 var crafted=preload("res://ui/crafted_parts.gd").new()
 var rows=preload("res://ui/rows.gd").new()
@@ -162,6 +166,15 @@ func setup(player:Dictionary,level:int,initial:String="Anatomy"):
     stance_guide.setup(s)
     s.overlay.draw.connect(stance_guide.queue_redraw)
     s.open_region.connect(choose_region)
+    s.organ_picked.connect(pick_organ)
+    s.organ_removed.connect(func(id):
+        Body.remove(self,id)
+        cue.emit("back"))
+    s.part_removed.connect(func():
+        w.remove()
+        cue.emit("back")
+        toast("Part removed   ·   Undo to bring it back"))
+    s.part_resized.connect(resize_under)
     s.controlled.connect(change_held)
     s.start_edit.connect(begin_edit)
     s.moved_detail.connect(move_detail)
@@ -334,6 +347,7 @@ func display_handles():
     s.fitted_joint=fitted_joint
     s.sculpting=adjusting and shape_page=="Shape" and w.selected.get("type") in Design.Shape.SPANS
     s.tweak=adjusting and handles and not s.sculpting and s.limb_page not in ["Joints","Tip"]
+    s.organ_selected=organ if page=="Details" and part_page=="Edit" and w.selected.is_empty() else ""
     s.active_pair=w.pair
     s.active_joint=w.joint
     s.modeling=page=="Anatomy" and group=="Sculpt"
@@ -352,10 +366,11 @@ func display_handles():
             "Attached":
                 if w.ornaments:text="Choose a part to adjust it     •     Delete to remove"
             "Edit":
-                if w.selected:text="Drag the part to move it     •     Delete to remove"
+                if w.selected:text="Drag to move     •     Drag off the body to remove     •     Wheel to resize"
+                elif organ:text="Click any body part to change it     •     Drag eyes or ears to move them"
             "Saved":
                 if has_recipes():text="Click to fit     •     Drag onto the animal to choose a position"
-            _:text="Click to fit     •     Drag onto the animal to choose a position"
+            _:text="Drag a part onto the animal     •     Click the animal to change what it has"
     if s.tweak:text="Drag the center to move     •     Drag the ring controls to resize or turn"
     if s.sculpting:text="Drag 1 to bend     •     Pull 2 to grow     •     Drag the arrow to taper" if handles else "Drag to orbit     •     Show handles to sculpt"
     if s.limb_page=="Joints" and handles:text="Drag a joint to shape the limb     •     Option-drag to orbit"
@@ -1270,10 +1285,47 @@ func move_detail(at:Dictionary):
     s.rebuild(w.draft,true)
     for k in ["d_u","d_angle"]:update_row(k)
 
+func pick_organ(area:Dictionary):
+    if modal or writing or closing or page!="Details":return
+    if area.has("detail"):
+        choose_region(area)
+        return
+    var id=Body.locate(area)
+    if not id:return
+    if id=="feet":w.pair=clampi(int(area.zone[-1])>>1,0,w.pair_count-1)
+    show_organ(id)
+
+func show_organ(id:String):
+    organ=id
+    w.picked=-1
+    s.selected=-1
+    select_part_page("Edit")
+    refresh(true)
+    cue.emit("focus")
+
+# Turn the wheel over the selected part to grow or shrink it.
+func resize_under(area:Dictionary,amount:float):
+    if modal or part_page!="Edit":return
+    var key=""
+    if area.has("detail"):
+        if area.detail.index!=w.picked:return
+        key="d_size"
+    elif organ and w.selected.is_empty() and Body.locate(area)==organ:key=Body.ORGANS[organ][3]
+    if not key:return
+    var row=w.limit(key)
+    w.start()
+    w.adjust(key,clampf(w.value(key)+amount*(row[2]-row[1])*.05,row[1],row[2]))
+    changed()
+
 func place_detail(kind:String,at:Dictionary={}):
-    if not w.add(kind,mirror,at):
+    if w.ornaments.size()>=Design.MAX_DETAILS:
         toast("You can attach up to 32 parts. Remove one to add another.")
         return
+    var old=Body.makes_way(self,kind,at)
+    w.start()
+    if old:w.draft[Body.FIELD[old]]=Body.EMPTY[old]
+    w.add(kind,mirror,at)
+    if old:toast("Replaced the %s   ·   Turn off Replace to add extras"%old)
     select_part_page("Edit")
     limb_page="Transform"
     shape_page="Transform"
@@ -1751,6 +1803,26 @@ func act(action:String):
             w.remove()
             changed()
         "detail":place_detail(value)
+        "organ":drop_organ(value,{})
+        "organ_pick":show_organ(value)
+        "organ_pair":
+            w.pair=clampi(index,0,w.pair_count-1)
+            refresh()
+        "organ_mode":
+            w.limb_mode(value)
+            changed()
+        "organ_remove","organ_restore","organ_off","organ_on":
+            var id=value if value else organ
+            if key in ["organ_remove","organ_off"]:Body.remove(self,id)
+            else:Body.restore(self,id)
+            changed()
+        "organ_detail":
+            handles=true
+            group={"mouth":"Jaws","eyes":"Face","ears":"Face","nose":"Face","crown":"Crest","back":"Crest","feet":"Paws","tail":"Tail","tip":"Tail"}[organ]
+            set_page("Anatomy")
+        "swap_parts":
+            swap_parts=not swap_parts
+            refresh()
         "prev","next","picked":
             limb_page="Transform"
             shape_page="Transform"
@@ -2025,14 +2097,19 @@ func grab_tile(tile:Tile,at:Vector2):
     release_tile()
     picked_tile=tile
     held_at=at
+    carried_area={}
 
 func move_tile(pos:Vector2):
     if not picked_tile.carried:
         if pos.distance_to(held_at)<7:return
         picked_tile.carried=true
         carried_tag=Kit.panel(self,0,0,187,44,Color("132529ee"),Color("b6aa7d99"),9,true)
-        Kit.image(carried_tag,picked_tile.get_meta("tex"),4,3,40,38)
+        if picked_tile.get_meta("tex"):Kit.image(carried_tag,picked_tile.get_meta("tex"),4,3,40,38)
+        if picked_tile.organ:s.hold_pose()
         carried_label=Kit.text(carried_tag,"",47,1,137,42,13,Kit.GOLD,Kit.BOLD)
+    if picked_tile.organ:
+        carry_organ(pos)
+        return
     var array=picked_tile.assembly
     var room=w.ornaments.size()+maxi(1,array.size())<=Design.MAX_DETAILS
     if room:s.drag_preview(picked_tile.component,pos-s.global_position,mirror,array)
@@ -2043,7 +2120,53 @@ func move_tile(pos:Vector2):
     if not room:carried_label.text="Not enough slots"
     carried_label.add_theme_color_override("font_color",Kit.GREEN if valid else Kit.GOLD)
 
+# An inherited part goes where that organ belongs. A second set of jaws can
+# still be planted away from the face.
+func carry_organ(pos:Vector2):
+    var id=picked_tile.component.get_slice(":",0)
+    var value=picked_tile.component.get_slice(":",1)
+    var local=pos-s.global_position
+    var area=s.hit(local,"inspect")
+    var extra=id=="mouth" and value in Wild.Faces.DIETS and area and not area.has("detail") and area.zone!="head"
+    if extra:s.drag_preview(value,local,mirror)
+    else:s.hide_preview()
+    s.target_organ=area if area and not extra else {}
+    s.cursor=local
+    s.overlay.queue_redraw()
+    carried_area={"extra":s.drop_data} if extra and s.drop_data else area if not extra else {}
+    carried_tag.position=Vector2(minf(size.x-194.,pos.x+24),minf(size.y-51.,pos.y+26))
+    var name="foot" if id in ["sole","feet"] else Body.ORGANS[id][0].to_lower()
+    carried_label.text="Drop on body" if not carried_area else "Add extra mouth" if extra else "Replace "+name
+    carried_label.add_theme_color_override("font_color",Kit.GREEN if carried_area else Kit.GOLD)
+
+func drop_organ(component:String,area:Dictionary):
+    var id=component.get_slice(":",0)
+    var value=component.get_slice(":",1)
+    if area.has("extra"):
+        place_detail(value,area.extra)
+        return
+    var pair=-1
+    if id=="sole" and str(area.get("zone","")).left(3) in ["foo","leg"]:pair=clampi(int(area.zone[-1])>>1,0,w.pair_count-1)
+    if pair>=0:w.pair=pair
+    Body.swap(self,id,value,pair)
+    organ="feet" if id=="sole" else id
+    w.picked=-1
+    if id=="mouth":s.preview("Bite")
+    cue.emit("attach")
+    changed()
+
 func release_tile(place:bool=false):
+    if is_instance_valid(picked_tile) and picked_tile.organ:
+        if is_instance_valid(carried_tag):
+            carried_tag.visible=false
+            carried_tag.queue_free()
+            carried_tag=null
+            s.end_preview()
+            s.release_hold()
+        var component=picked_tile.component
+        picked_tile=null
+        if place and carried_area:drop_organ(component,carried_area.duplicate(true))
+        return
     if is_instance_valid(carried_tag):
         carried_tag.visible=false
         carried_tag.queue_free()
@@ -2179,6 +2302,7 @@ func _input(event:InputEvent):
     if code==KEY_S and cmd:command="save"
     if code==KEY_Z and cmd:command="redo" if event.shift_pressed else "undo"
     if code==KEY_Y and cmd:command="redo"
+    if page=="Details" and w.selected.is_empty() and organ and part_page=="Edit" and code in [KEY_BACKSPACE,KEY_DELETE] and Body.can_remove(organ):command="organ_remove"
     if page=="Details" and not w.selected.is_empty():
         if code in [KEY_BACKSPACE,KEY_DELETE]:command="remove"
         if code==KEY_D and cmd:command="copy"

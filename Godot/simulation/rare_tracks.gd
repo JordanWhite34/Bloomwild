@@ -377,7 +377,7 @@ func describe(f:Dictionary)->Dictionary:
 
 func feather(w,f:Dictionary):
     f.timer=INF
-    w.gain(4,f.pos)
+    w.gain(2,f.pos)
     w.sound("flap",1.19,.57,f.pos)
     w.checkpoint()
     w.save()

@@ -21,11 +21,11 @@ var choosing:Hatching
 var earlier_world:World
 var earlier_slot=1
 const KEYS={
-    KEY_Y:"hail",KEY_E:"use",KEY_F:"food",KEY_1:"bite",KEY_2:"sing",KEY_3:"dash",KEY_4:"sense",KEY_5:"call",KEY_K:"instincts",
+    KEY_Y:"hail",KEY_E:"use",KEY_F:"food",KEY_1:"bite",KEY_2:"sing",KEY_3:"dash",KEY_4:"sense",KEY_5:"call",KEY_K:"instincts",KEY_6:"skills",
     KEY_X:"technique",KEY_Z:"cycle",KEY_R:"offer",KEY_G:"pack",KEY_Q:"sense",KEY_SPACE:"jump",KEY_V:"evolve",KEY_M:"map",
     KEY_J:"journal",KEY_L:"goals",KEY_H:"help",KEY_T:"quick",KEY_U:"sound",KEY_ESCAPE:"pause",
     KEY_C:"center",KEY_N:"rest_time",KEY_O:"outing",KEY_P:"photo",KEY_TAB:"hide",KEY_B:"pouch",KEY_I:"pouch"}
-const PAGES={KEY_K:"instincts",KEY_M:"map",KEY_J:"journal",KEY_L:"goals",KEY_H:"help"}
+const PAGES={KEY_K:"instincts",KEY_6:"skills",KEY_M:"map",KEY_J:"journal",KEY_L:"goals",KEY_H:"help"}
 const EDGE=preload("res://shaders/edge.gdshader")
 var w:World
 var view:Habitat
@@ -331,6 +331,7 @@ func open_page(id:String,data:Variant="",replace=false):
     if id=="album" and page!="album":audio_mix.enter_album()
     if id=="licenses" and page!="licenses":panels.top=0
     if id=="saves":finish_autosave(true)
+    if is_instance_valid(hud):hud.coach.lesson.visited[id]=true
     panels.show_page(id,data)
     if id=="saves" and not first_saved:
         if commit_save(false):panels.show_page("saves")
@@ -661,6 +662,18 @@ func dispatch(key:String,value:Variant=null):
     match key:
         "back":go_back()
         "play":recover_view()
+        "tutorial_start":recover_view()
+        "tutorial_skip":
+            hud.coach.lesson.skip(w)
+            recover_view()
+        "tutorial_again":
+            if not Wild.settings.hints:
+                Wild.settings.hints=true
+                Wild.save_settings()
+            w.p.lesson=0
+            hud.coach.reset(w)
+            w.save()
+            open_page("intro","",true)
         "build_shelter":
             var offer=w.shelter_offer(value)
             if offer and offer.ready and page=="den":
@@ -1130,7 +1143,10 @@ func actuate(key:String):
         handle_events()
         return
     match key:
-        "map","goals","journal","help","pouch","instincts","quick":
+        "skip_tutorial":
+            hud.coach.lesson.skip(w)
+            cue("tap")
+        "map","goals","journal","help","pouch","instincts","skills","quick":
             open_page(key)
             cue("focus")
         "evolve","studio":
@@ -1240,7 +1256,7 @@ func keyboard(event:InputEventKey):
             panels.nav.handle(panels,initial)
         elif page=="tailwind" and k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:dispatch("depart" if w.has_wings() else "open_wings")
         elif page=="faint" and k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:dispatch("rematch" if w.can_retry_guardian() else "rescue")
-        elif page in ["complete","race"] and k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:recover_view()
+        elif page in ["complete","race","intro"] and k in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:recover_view()
         elif page=="pause" and k in [KEY_ENTER,KEY_SPACE]:recover_view()
         elif page in Panels.PAGES or page in ["pause","help"]:
             if k in PAGES:
@@ -1439,4 +1455,7 @@ func begin_lineage(model:Dictionary,species:String,complete:Dictionary={}):
         retry_save=3.
     cue("welcome")
     overlay_lock=.247
+    if Wild.settings.hints:
+        w.p.lesson=0
+        open_page("intro")
 

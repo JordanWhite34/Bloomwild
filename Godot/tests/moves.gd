@@ -10,7 +10,7 @@ func stage(lv=4):
     w.p.met=1
     w.p.eaten=2
     w.p.instincts=["trail","pack","spring","",""]
-    w.player.dna=541
+    w.player.dna=941
     w.player.food=80.
     w.refresh_stats()
     w.refresh_goals()

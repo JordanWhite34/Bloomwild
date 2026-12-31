@@ -70,7 +70,7 @@ func _ready():
             "nut":
                 d=w.player.dna
                 w.consume(w.closest_food(120.,"fossil"))
-                assert(w.player.dna==d+20)
+                assert(w.player.dna==d+9)
             "raker":assert(w.voice_range>voice+3.)
     print("Shared purchases, persisted shape, feeding and combat passed")
     var beast=Beast.new()

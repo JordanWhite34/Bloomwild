@@ -32,7 +32,8 @@ func setup(w,id:String):
     w.started=true
     w.p.elapsed=92.
     w.p.stage=3
-    w.p.level=4
+    # Giants only listen to an animal of their own standing.
+    w.p.level=6
     w.player.fruits=2
     w.form.crown="ears"
     w.refresh_stats()

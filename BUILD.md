@@ -173,6 +173,10 @@ Run `godot --headless --audio-driver Dummy --path Godot res://tests/audio.tscn -
 
 Run `python3 Audio/highwood.py` after rebuilding the titan meshes. The script reads leaf and branch positions from the three full-detail meshes, then writes `Godot/sound/branches.json` and `Godot/sound/landscape/highwood.dat`. These small tables keep the sources in place as the renderer changes detail. `python3 tools/qa.py --skip-import highwood` checks them against the trees in the game, follows each ascent, and verifies the four short reward phrases and the pause for a flock answering a call.
 
+### Footsteps
+
+`Audio/footsteps.py` writes the 52 dry footstep recordings into the bank. `Audio/foley.py` runs it last. To hear a change without rebuilding the bank, run `python3 Audio/footsteps.py --preview steps.wav`. Playback level and pitch are in `foot()` in `sound/performance.gd`.
+
 ## Field calls
 
 Hold Sense to test the listening gait. `Godot/simulation/prowl.gd` samples the line of sight, hearing and scent of nearby wildlife using the simulation clock. Pick a still adult and try both sides of the wind. `sound/call.gd` captures the voice recipe at the end of the phrase. The save keeps its timbre, pitch and second voice so it can reproduce the sound even after the animal has gone. Matching a voice in the builder takes the current anatomy and body size into account.
@@ -230,6 +234,13 @@ The prebuilt population uses the same templates and sculptor as the editor. When
 `Godot/simulation/part_row.gd` samples the surface in the rest pose. It places a saved group at each target distance, adjusts the spacing as the row tapers and raycasts against the sculpted back and tail plates. `Godot/ui/rows.gd` previews this on a temporary draft. Keep commits ordinary attachments in one edit, so every descendant can still be repositioned or saved to the parts shelf. The 32-placement budget counts each child in a group. The full group must fit.
 
 Run `python3 tools/qa.py --skip-import part_row row_tools crafted inheritance` to check the surface contacts, drag handles, price, group links, undo and inheritance.
+
+## Balance
+
+- `simulation/skills.gd` holds the skill trees, species levels, Charm and Might. A species level comes from its health, using `RANKS`.
+- `GROWTH` and `COST` in `simulation/parts.gd` set when body parts unlock and what they cost. `STANDARD` in the same file and `DIETS` in `simulation/faces.gd` hold the levels of the other parts.
+- DNA income is in `consume`, `credit_hunt` and the duet reward in `simulation/encounters.gd`, and in `payment` in `simulation/ranges.gd`. The `campaign` test plays the whole story and prints the DNA left at the end. That was about 470 after spending about 25, against roughly 1,270 for every part.
+- `simulation/tutorial.gd` lists the lessons. `ui/coach.gd` draws them.
 
 ## Save files and chapter history
 

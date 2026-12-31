@@ -15,6 +15,10 @@ signal ended()
 signal moved_detail(location:Dictionary)
 signal failure(reason:String)
 signal pose_changed()
+signal organ_picked(area:Dictionary)
+signal organ_removed(id:String)
+signal part_removed()
+signal part_resized(area:Dictionary,amount:float)
 signal open_region(area:Dictionary)
 const CAMERAS={
     "Whole":[-1.163,.154],"Side":[-PI/2,.049],"Head":[-.796,.086],"Throat":[-1.257,-.12],
@@ -112,6 +116,10 @@ var time_to_full=0.
 var drag_type=""
 var fitting:Beast
 var preview_mirror=false
+const Body=preload("res://ui/body_parts.gd")
+var target_organ={}
+var holding=false
+var carry_held=false
 var fit_pending=false
 var drop_index=0
 var held_parts:Array=[]
@@ -659,7 +667,12 @@ func draw_handles():
                 overlay.draw_circle(pos,10.,Color("10191cbe"),false,4,true)
                 overlay.draw_circle(pos,10.,KIT.GOLD if m==1 else KIT.GREEN,false,2,true)
                 overlay.draw_circle(pos,2.7,KIT.IVORY,true,-1,true)
-    if pulling or direct.waiting:direct.draw(self)
+    if target_organ.has("pose"):
+        var spot=mapped(target_organ.pose)
+        overlay.draw_circle(cursor,12.,KIT.GREEN,false,2.4,true)
+        overlay.draw_circle(cursor,3.,KIT.IVORY,true,-1,true)
+        overlay.draw_circle(spot,2.,KIT.GREEN,true,-1,true)
+    if pulling or direct.waiting or grip.has("organ"):direct.draw(self)
     if sizes.busy() and not cancelled_size and not editing and Time.get_ticks_msec()-size_since>224:
         var p=Vector2(size.x*.5,44)
         overlay.draw_rect(Rect2(p-Vector2(89,17),Vector2(178,34)),Color("0c161ceb"))
@@ -846,6 +859,16 @@ func begin(p:Vector2,btn:MouseButton,pan_action:bool,force_orbit:bool):
             else:build_collision("stack")
             start_edit.emit(dragging,grip.index)
             return
+        if target.is_empty() and edit_page=="Details" and not sculpting and limb_page not in ["Tip","Joints"]:
+            # Eyes and ears slide over the skull, or come off altogether.
+            var id=Body.locate(direct.locate(self,p))
+            if id in ["eyes","ears"]:
+                direct.mode="move"
+                if direct.begin(self,p):
+                    grip.organ=id
+                    grip.tip=""
+                    grip.area=direct.locate(self,p)
+                    return
     dragging="orbit"
 
 func move(p:Vector2):
@@ -864,7 +887,11 @@ func move(p:Vector2):
     match dragging:
         "part_row":row_tool.move(self,p)
         "clay":clay.stroke(self,p)
-        "pull":direct.move(self,p)
+        "pull":
+            direct.move(self,p)
+            if grip.has("organ"):
+                grip.off=leaving(p)
+                grip.tip="Release to remove the "+grip.organ if grip.off else ""
         "orbit":
             yaw=wrapf(yaw-delta.x*5.1/maxf(434.,size.x),-PI,PI)
             pitch=clampf(pitch+delta.y*3.317/maxf(441.,size.x),-.136,1.551)
@@ -879,7 +906,10 @@ func move(p:Vector2):
         "detail":
             if Vector2(dx,dy).length()<4:return
             var at=hit(p,"stack")
+            grip.off=at.is_empty() and leaving(p)
+            grip.tip="Release to remove" if grip.off else ""
             if at.is_empty():return
+            grip.last=p
             if grip.get("flip",false):
                 at.angle*=-1
                 at.zone=Parts.paired_zone(at.zone,true)
@@ -949,8 +979,43 @@ func move(p:Vector2):
                 caption+=label+"  "+("%d°"%roundi(rad_to_deg(value)) if k in ["earTilt","eyeCant","wingSweep"] else "%.2f"%value)
             grip.tip=caption
 
+# Past the silhouette by a clear margin, so a small slip never deletes.
+func leaving(p:Vector2)->bool:
+    if p.distance_to(drag_start)<48.:return false
+    for q in [Vector2.ZERO,Vector2(34,0),Vector2(-34,0),Vector2(0,34),Vector2(0,-34),Vector2(24,24),Vector2(-24,24),Vector2(24,-24),Vector2(-24,-24)]:
+        if hit(p+q,"stack" if dragging=="detail" else "pull"):return false
+    return true
+
+func hold_pose():
+    if holding:return
+    holding=true
+    carry_held=stopped
+    stopped=true
+    spin=false
+    hit_cache.erase("inspect")
+
+func release_hold():
+    if not holding:return
+    holding=false
+    stopped=carry_held
+    target_organ={}
+    hit_cache.erase("inspect")
+    overlay.queue_redraw()
+
 func finish():
     if dragging=="":return
+    var clicked={}
+    if edit_page=="Details" and button==MOUSE_BUTTON_LEFT and not row_tool and not sculpting:
+        if dragging=="orbit" and last.distance_to(drag_start)<4.:
+            hit_cache.erase("pull")
+            clicked=direct.locate(self,last)
+        elif dragging=="pull" and grip.has("organ"):
+            if not direct.moved:clicked=grip.area
+            elif grip.get("off",false):
+                for k in direct.driver.initial:
+                    if model.has(k):model[k]=direct.driver.initial[k].duplicate(true) if direct.driver.initial[k] is Array or direct.driver.initial[k] is Dictionary else direct.driver.initial[k]
+                organ_removed.emit(grip.organ)
+        elif dragging=="detail" and grip.get("off",false):part_removed.emit()
     if dragging=="pull":direct.finish(self)
     if dragging=="clay":clay.finish(self)
     if dragging=="ink":
@@ -968,6 +1033,7 @@ func finish():
     if is_edit:
         hit_cache={}
         ended.emit()
+    if clicked:organ_picked.emit(clicked)
 
 # Double-click on the current pose, including a custom fitting. Regenerate
 # the ray data each time since the animal could be in a different stride.
@@ -986,7 +1052,10 @@ func _gui_input(event:InputEvent):
     if not actor:return
     if event is InputEventMouseButton:
         if event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN] and event.pressed:
-            zoom_by((1 if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1)*.116*event.factor)
+            var turn=1. if event.button_index==MOUSE_BUTTON_WHEEL_UP else -1.
+            var over=selected_under(event.position)
+            if over:part_resized.emit(over,turn*maxf(.2,event.factor))
+            else:zoom_by(turn*.116*event.factor)
         elif event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_MIDDLE,MOUSE_BUTTON_RIGHT]:
             if event.pressed:
                 if not row_tool and event.double_click and event.button_index==MOUSE_BUTTON_LEFT and not painting and not modeling and not pulling:
@@ -1004,6 +1073,27 @@ func _gui_input(event:InputEvent):
         pitch=clampf(pitch+event.delta.y*.026,-.136,1.551)
         dirty=true
         accept_event()
+
+var organ_selected=""
+func selected_under(p:Vector2)->Dictionary:
+    if edit_page!="Details" or dragging or sculpting or limb_page in ["Joints","Tip"]:return {}
+    if selected>=0:
+        var pin=nearest_pin(p)
+        if pin.get("type","")=="detail" and pin.index==selected:return {"detail":{"index":selected}}
+        hit_cache.erase("details")
+        var area=hit(p,"details")
+        return area if area.has("detail") and area.detail.index==selected else {}
+    if organ_selected:
+        hit_cache.erase("pull")
+        var area=direct.locate(self,p)
+        if Body.locate(area)==organ_selected:return area
+    return {}
+
+func hide_preview():
+    if fitting:fitting.visible=false
+    if drop_data:
+        drop_data={}
+        overlay.queue_redraw()
 
 func drag_preview(kind:String,location:Vector2,mirrored:bool,assembly:Array=[]):
     if drag_type.is_empty():

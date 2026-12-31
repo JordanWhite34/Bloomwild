@@ -224,7 +224,8 @@ func alternative_routes():
                 var f=w.closest_food(Wild.SPAN,"fossil")
                 w.settle(f.pos)
                 w.interact(f)
-            expected=45
+            # Three spirals at six DNA each.
+            expected=18
         check(w.p.first_route==branch and w.p.stage==3 and w.p.tracked_goal==-1,"win by "+branch)
         w=resume(w)
         w.checkpoint()
@@ -392,7 +393,7 @@ func mastery():
     var w=Sim.new()
     w.p.stage=3
     w.p.level=4
-    w.player.dna=500
+    w.player.dna=900
     w.refresh_stats()
     w.refresh_goals()
     var faces={"scoop":"beak","spit":"sting","brace":"horn","pounce":"claws","rise":"wings","dance":"plume"}

@@ -6,7 +6,7 @@ const Escort=preload("res://simulation/escort.gd")
 const Feet=preload("res://simulation/appendages.gd")
 const Streams=preload("res://simulation/streams.gd")
 const Calls=preload("res://sound/call.gd")
-const SOLE_WEIGHT={"hoof":.54,"nail":.29,"pad":.294,"quill":.21,"scute":.32}
+const SOLE_WEIGHT={"hoof":.4,"nail":.16,"pad":.22,"quill":.14,"scute":.32}
 const BILLS=["pick","beak","nut"]
 const FILTERS=["raker","sieve","sip"]
 const SHEARS=["shears","borer"]
@@ -158,7 +158,10 @@ func foot(m,pitch:float,gain:float,at:Vector2,wet:bool,hero_step=false):
         global_contact=now
     var mat="swim" if wet and (w.b.swim if not remote else Wild.soil(p)<-.249) else "wade" if wet else terrain(p,w.region,rain,m.habitat.canopy)
     var build=heft(actor.model,w.scale) if not remote else 1.
-    var base=clampf(pitch,.6,1.32) * pow(build,-.258)
+    # Six takes already differ. A dry step only needs a breath of tuning,
+    # or the same foot seems to change size from one stride to the next.
+    var tuning=pitch if wet else lerpf(1.,pitch,.24)
+    var base=clampf(tuning,.6,1.32) * pow(build,-.258)
     if not remote:
         right=not right
         last_step=mat
@@ -175,6 +178,8 @@ func foot(m,pitch:float,gain:float,at:Vector2,wet:bool,hero_step=false):
         travel_load=minf(travel_load+1.,41.)
         var cadence=1.-.278*smoothstep(4.,36.,travel_load)
         var pulse=.059*sin(w.b.stride+.483)+.069*sin(w.clock*1.341+1.16*travel_load)
+        # A trot lands in pairs. Lean on one side, as a real gait does.
+        if dry and not right:level*=.76
         level*=cadence*clampf(1.+pulse+.147*w.b.lean,.791,1.19)
         if w.b.run>.63:level*=1.072
     # Hear the deeper movement through the body when the camera dips.

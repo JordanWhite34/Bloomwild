@@ -32,7 +32,8 @@ func feral(w:World):
     model.form.merge({"mouth":"fangs","crown":"horn","feet":"claws","back":"plates","tail":"sting"},true)
     model.decorations.append(Design.ornament("maw",false,0))
     model.decorations.append(Design.ornament("ram",true,1))
-    w.player.dna=120
+    w.player.dna=600
+    w.p.level=maxi(w.p.level,5)
     check(w.evolve(model,"Feral"),"fit defensive build")
 
 func stationary(site:String):
@@ -404,6 +405,7 @@ func refund(site:String):
     for slot in Wild.book.slots:
         if key in Wild.book.partNames[slot]:draft.form[slot]=key
     w.player.dna=100
+    w.p.level=maxi(w.p.level,int(Wild.book.parts[key].level))
     check(w.evolve(draft,"Early") and key in w.player.owned,"buy "+key)
     var entry=Wild.book.trials[site]
     var expected=25+int(Wild.book.parts[key].price)

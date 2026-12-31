@@ -86,6 +86,13 @@ func _ready():
     mission(1,"bloom")
     mission(2,"defend")
     mission(3,"fall")
+    # Giants wait for an animal of their own standing.
+    var level=w.p.level
+    w.p.level=1
+    w.refresh_stats()
+    verify(w.refuses(w.ranges.rares.sentinel),"giant ignores a hatchling")
+    w.p.level=maxi(6,level)
+    w.refresh_stats()
     for k in w.ranges.rares:
         var a=w.ranges.rares[k]
         var model=Sculpt.new().run(Wild.book.bestiary[k].look,1)

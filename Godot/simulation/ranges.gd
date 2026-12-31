@@ -116,37 +116,37 @@ const INCIDENTS={
         "title":"A call in the grass","icon":"paw","task":"Find the yearling. Press Y to call.",
         "hint":"Stay within 11 m on your way back. Call the yearling if it stops to listen.",
         "brief":"A youngster is calling from the grass. Listen for its reply, then lead it home at a walk.",
-        "reward":19,"seconds":93.},
+        "reward":12,"seconds":93.},
     "defend":{
         "title":"Raided nest","icon":"shield","task":"Bite raiders or offer fruit with R.",
         "hint":"Bite the raiders or approach each one and offer a sunfruit. The clutch has four shells left.",
         "brief":"Two hunters are circling this nest. The adults cannot hold them off for long. You can use fruit to lure each intruder away.",
-        "reward":28,"seconds":86.},
+        "reward":17,"seconds":86.},
     "bloom":{
         "title":"A drift of wings","icon":"feather","task":"Walk through three pollen clouds.",
         "hint":"Walk through the hovering insects to collect their pollen.",
         "brief":"The seed flies are gathering. Catch their pollen in your coat and carry it to a nest to help the young through the night.",
-        "reward":23,"seconds":64.},
+        "reward":14,"seconds":64.},
     "fall":{
         "title":"Stone rain","icon":"star","task":"Press E at all three fallen stones.",
         "hint":"Follow the thin shafts of amber light and press E at each impact.",
         "brief":"Three burning fragments have landed near the nest. Cool air hardens the outer shell quickly. Dig them up before they go cold.",
-        "reward":31,"seconds":83.},
+        "reward":18,"seconds":83.},
     "passage":{
         "title":"Safe passage","icon":"route","task":"Lead the family to a second nest.",
         "hint":"Sing to the family. Call the hunter away or drive it back.",
         "brief":"A hunter has cut off the route to a neighboring nest.",
-        "reward":32,"seconds":72.},
+        "reward":20,"seconds":72.},
     "pace":{
         "title":"Running mates","icon":"paw","task":"Follow the leader out of the nest",
         "hint":"Stay within 8 m. Follow the turns and leave Dash for later.",
         "brief":"This family takes turns leading the run. Cover 40 m alongside the leader. If you fall behind it will wait for you.",
-        "reward":27,"seconds":64.},
+        "reward":16,"seconds":64.},
     "hush":{
         "title":"A timid greeting","icon":"sing","task":"Let the shy one find a clearing",
         "hint":"Move only while its head is down. Answer its final call with Y.",
         "brief":"Approach in three steps. Move into range while it grazes and freeze when it looks up. Answer with Y to earn its trust.",
-        "reward":24,"seconds":59.}
+        "reward":15,"seconds":59.}
 }
 const PATHS=[
     ["mippit",11,[[19.,20.],[1.,8.],[-5.,-11.],[3.,-17.],[21.,-22.],[23.,-4.]]],
@@ -518,7 +518,7 @@ func visit(w,den:Dictionary):
     w.announce(den.kind)
     if first:
         w.p.visits.append(den.id)
-        if w.colony.honor(den.kind):w.gain(6,den.pos)
+        if w.colony.honor(den.kind):w.gain(3,den.pos)
         # A first visit counts with a full pouch too. A managed herd's
         # reusable slot can never mint fruit by moving or resettling.
         if w.player.fruits<9 and w.Shelters.permanent(w,den.id) and w.Journal.path_gift(w.p,"events") and not den.id in w.Journal.helped(w.p):
@@ -540,7 +540,7 @@ func nourish(w,id:String):
     w.p.kin.append(id)
     w.sound("friendly")
     var first=w.colony.honor(den.kind,true)
-    if first:w.gain(9,den.pos)
+    if first:w.gain(4,den.pos)
     w.record("Fed the brood at "+den.title,"nest")
     w.pop(den.pos,"hearts",13,1.3)
     for key in den.adults+den.young:
@@ -789,7 +789,7 @@ func finish(w,won:bool,notify=true):
     w.heal(24)
     var room=w.player.fruits<9
     w.player.fruits=mini(9,w.player.fruits+1)
-    var reward=info.reward*(2 if w.instinct("tracker") else 1)
+    var reward=payment(w,done.type,first)
     w.gain(reward,den.pos)
     w.b.happy=1.67
     w.b.peace=4.18
@@ -806,6 +806,11 @@ func finish(w,won:bool,notify=true):
     w.save()
     w.checkpoint()
     w.context()
+
+# A request pays in full the first time at each nest. The same favor on a
+# later day is worth half, and the fruit and healing stay the same.
+static func payment(w,type:String,first:bool)->int:
+    return ceili(INCIDENTS[type].reward*(1. if first else .5))*(2 if w.instinct("tracker") else 1)
 
 func reveal(w,a:Dictionary,action:String):
     if a.kind not in TITANS or a.kind in w.p.trophies:return

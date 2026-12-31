@@ -15,7 +15,7 @@ const INDEX={
     "fleet":["Endurance","run","Sprinting uses 40% less stamina. Dash recovers 20% faster."],
     "retort":["Counterbite","jaws","Dodge a charge with Dash. Your next bite within four seconds deals double damage."],
     "pack":["Pack tactics","paw","Companions bite 50% harder and attack 25% more often."],
-    "mimic":["Echo memory","sing","Two extra chances in each duet. A new friendship earns another 8 DNA."],
+    "mimic":["Echo memory","sing","Two extra chances in each duet. A new friendship earns another 4 DNA."],
     "roar":["Thunder","voice","Press 5 to stagger attackers within 9 m for 3 s. Giants and guardians recover after 1.5 s. Recharges in 21 s."],
     "spring":["Sanctuary","heart","Press 5 to heal yourself and your pack by 36 health. Resist damage for 2 s. Recharges in 32 s."],
     "gust":["Tailwind","wind","Press 5 to run and swim 32% faster for 8 s. Sprint for free while it lasts. Recharges in 24 s."],
@@ -24,7 +24,7 @@ const INDEX={
     "tide":["River lungs","waves","Swim 40% faster and regain 5 health each second in water while out of combat."],
     "alpha":["Matriarch","crown","Invite a third companion to your pack. Each companion protects you from 4% of incoming damage."],
     "revive":["Second wind","heart","Once per day, survive a lethal blow with half your health and three seconds of protection."],
-    "tracker":["Living archive","shell","Discoveries earn 12 extra DNA. Digging up fossils and helping nests doubles their DNA rewards."]
+    "tracker":["Living archive","shell","Discoveries earn 8 extra DNA. Digging up fossils and helping nests doubles their DNA rewards."]
 }
 const COOLDOWN={"roar":21.,"spring":32.,"gust":24.}
 const SOUND={"roar":"roar","spring":"chime","gust":"whoosh"}

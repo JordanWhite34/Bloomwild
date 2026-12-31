@@ -155,7 +155,7 @@ func verify_gifts():
     have("scoria")
     var before=w.player.dna
     w.consume(w.foods.filter(func(item):return item.type=="fossil")[0])
-    verify(w.player.dna-before==17,"Glassback dig")
+    verify(w.player.dna-before==8,"Glassback dig")
     var land=Vector2(14.,9.)
     var sea=Vector2(-881.,-932.)
     if Wild.soil(sea)>-.29:sea=Vector2(-908.,-957.)
@@ -200,6 +200,8 @@ func verify_gifts():
     w.damage(16.,"external")
     verify(health-w.player.health==16,"No second block")
     w.battle=.0
+    # A practiced hunter, so Highhorn is a fair match.
+    w.p.level=6
     have("sable")
     var near=w.make_animal({"id":"practice","kind":"grazer","x":land.x+1.,"z":land.y,"yaw":0.,"size":1.,"timer":1.,"seed":0.})
     w.b.combo=2

@@ -35,11 +35,11 @@ const DIETS={
     "shears":["Split mandibles",16,1,{"power":4,"guard":4},"Sideways blades. Every third bite cuts deep."],
     "sieve":["Filter bill",12,1,{"life":8,"voice":1},"Feed as you swim. Restores nutrition in water."],
     "sip":["Coiling trunk",17,1,{"life":9},"Scent fruit and reach food 1.8 m farther away."],
-    "pick":["Lance bill",19,2,{"agility":1,"power":2},"Strike from an extra 0.65 m away."],
-    "borer":["Ring maw",23,2,{"power":5},"Feeds on marrow. Eating meat fully restores stamina."],
-    "croc":["Trap jaws",28,3,{"power":7,"life":5},"Interlocking teeth. Bite faster in water."],
-    "nut":["Crushing beak",20,2,{"guard":8},"Break fossil husks for 5 more DNA."],
-    "raker":["Gill rakes",22,3,{"voice":2,"life":10},"Barbels sense vibrations. Call to animals 3 m farther away."]
+    "pick":["Lance bill",19,3,{"agility":1,"power":2},"Strike from an extra 0.65 m away."],
+    "borer":["Ring maw",23,4,{"power":5},"Feeds on marrow. Eating meat fully restores stamina."],
+    "croc":["Trap jaws",28,4,{"power":7,"life":5},"Interlocking teeth. Bite faster in water."],
+    "nut":["Crushing beak",20,3,{"guard":8},"Break fossil husks for 3 more DNA."],
+    "raker":["Gill rakes",22,4,{"voice":2,"life":10},"Barbels sense vibrations. Call to animals 3 m farther away."]
 }
 const MATCHES={
     "puffle":["feline","snub","snout","paired",-.01,.136],
