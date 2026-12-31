@@ -58,12 +58,14 @@ func step(w,hero,sky,photo:bool,dt:float):
     var exists=hero and hero.r and hero.visible and not w.down
     var blue=maxf(sky.night,.72*sky.dusk)
     energy=smoothstep(.157,.847,blue) if exists and taps else .0
+    # Photo light can switch off every lamp. The visitor keeps circling the
+    # same organ, so choose it by size and height instead of brightness.
     var brightest=-1.
-    focus=Vector3.INF
+    if not photo:focus=Vector3.INF
     for i in bulbs.size():
         var lamp=bulbs[i]
         lamp.visible=i<taps.size() and energy>.001
-        if not lamp.visible:continue
+        if i>=taps.size() or not exists:continue
         var tap=taps[i]
         var at=hero.transform*(hero.pose[tap.bone]*tap.point)
         var span=clampf(sqrt(tap.scale*hero.scale.x),.523,1.669)
@@ -74,7 +76,7 @@ func step(w,hero,sky,photo:bool,dt:float):
         lamp.omni_range=(3.173 if tap.warm else 2.522)*span
         lamp.light_energy=power*pulse*energy/sqrt(taps.size())
         var score=power+clampf(at.y-w.b.y,.0,2.1)*.228
-        if score>brightest:
+        if not photo and score>brightest:
             brightest=score
             focus=at
             radius=span*(.171 if tap.warm else .114)

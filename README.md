@@ -229,6 +229,17 @@ Practice three different body moves successfully to shorten their recovery by 10
 
 Open **J → Studies** for a subject, a hint and a map location. **P** freezes the scene. Drag to look, move with WASD, descend or rise with Q and E, hold Shift to travel faster and zoom with the wheel. Use Up and Down to select a setting, then Left and Right to adjust it. **F** focuses, **G** cycles eligible studies, **C** resets, **Tab** hides controls and **Return** saves a clean PNG. The first photograph filed for a study stays in the guide until you choose **Replace**. Saving another image does not spend DNA.
 
+The guide has two pages. **Field studies** holds the eight original subjects and pays 20 extra DNA for the set. **Rare sightings** is an optional album with its own count. Each of its four photographs pays once and unlocks a free coat in the builder.
+
+| Rare sighting | How to find it | Paint |
+| --- | --- | --- |
+| Lantern guest | Fit a lantern tail or an angler lure. Stand still by flowers on a dry night until a jewel comet circles the light. | Verdigris |
+| The challenge | From rank two, wake the Ridgeback Colossus at Longwater. Photograph its head and chest from the front or side as it roars. | Garnet |
+| In company | Ride an updraft with wings and call with **Y**. Fit both birds in one frame once they catch up. | Starling |
+| Clear of the sea | Answer the Deepbell calves, then surface. Press **P** as the mother clears the water. | Blue pearl |
+
+Open a sighting and choose **Take a photo** to put that subject first. Changing the light or weather in photo mode never affects whether a photograph counts. The new coats appear under **Paint → Colors → Rare sightings**. Each one sets **Iridescence** in **Markings**, a color shift that follows the viewing angle across skin, fur and feathers. Set the slider to zero to remove it.
+
 ## Your files
 
 In Finder use **Go → Go to Folder**. Back up the folder before experimenting with the game code.

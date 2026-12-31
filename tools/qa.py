@@ -146,6 +146,7 @@ TESTS = {
     "paws": r"^Paw tests passed, 24 forms at 3 mesh levels, legacy mounts and pair editing$",
     "tracking": r"^Tracking [1-9]\d* checks, 0 failures$",
     "studies": r"^done\s+([1-9]\d*)/\1\s+errors=0$",
+    "rare_album": r"^done\s+([1-9]\d*)/\1\s+errors=0$",
     "recovery": r"^done\s+([1-9]\d*)/\1\s+errors=0$",
     "nursery": r"^done\s+9/9\s+errors=0$",
     "album": r"^done\s+18/18\s+errors=0$",
@@ -188,6 +189,7 @@ TESTS = {
     "passage": r"^Passage [1-9]\d* checks, 0 failures$",
     "broods": r"^Broods [1-9]\d* checks, 0 failures$",
     "pollinators": r"^Pollinators [1-9]\d* checks, 0 failures$",
+    "photophores": r"^Photophores [1-9]\d* checks, 0 failures$",
     "attention": r"^Attention [1-9]\d* checks, 0 failures$",
     "prowl": r"^Prowl [1-9]\d* checks, 0 failures$",
     "coldlight": r"^Coldlight [1-9]\d* checks, 0 failures$",
@@ -280,7 +282,7 @@ def run(command, env, cwd, name, args, success, verbose):
     start = time.monotonic()
     print(f"{name:<15}", end=" ", flush=True)
     cmd = command + args + ["--", "--qa"]
-    if name in ("row_tools", "song_controls", "reef_trial", "priming", "reef_controls", "saltspring", "feedback", "first_choices", "first_outings", "listening", "river_stone", "sleep", "moonpool", "skyward", "treetops", "riverbank", "auto_field", "first_steps", "milestones", "shell_gardens", "recovery", "homeward", "rematch", "provisions", "pilot", "guide_controls", "gamepad", "menu_controls", "rest_stops", "nursery", "stocks", "settlement", "proving", "epicbook", "field_hud", "album", "studies", "hatch", "arrival", "presentation", "passage", "raids"):
+    if name in ("row_tools", "song_controls", "reef_trial", "priming", "reef_controls", "saltspring", "feedback", "first_choices", "first_outings", "listening", "river_stone", "sleep", "moonpool", "skyward", "treetops", "riverbank", "auto_field", "first_steps", "milestones", "shell_gardens", "recovery", "homeward", "rematch", "provisions", "pilot", "guide_controls", "gamepad", "menu_controls", "rest_stops", "nursery", "stocks", "settlement", "proving", "epicbook", "field_hud", "album", "studies", "rare_album", "hatch", "arrival", "presentation", "passage", "raids"):
         cmd.append("--manual")
     if name=="launch":cmd.extend(["--manual","--opening","--hatch"])
     if name=="wild_types":
@@ -310,7 +312,7 @@ def run(command, env, cwd, name, args, success, verbose):
 
 
 def check_save(name, folder):
-    slot = {"campaign": 2, "gamepad": 1, "moonpool": 1, "riverbank": 1, "first_choices": 1, "sleep": 1, "rest_stops": 1, "pilot": 1, "homeward": 1, "rematch": 1, "recovery": 1, "nursery": 1, "hatch": 1, "arrival": 1, "stocks": 1, "settlement": 1, "epicbook": 1, "move_controls": 1}.get(name)
+    slot = {"campaign": 2, "gamepad": 1, "moonpool": 1, "riverbank": 1, "first_choices": 1, "sleep": 1, "rest_stops": 1, "pilot": 1, "homeward": 1, "rematch": 1, "recovery": 1, "nursery": 1, "hatch": 1, "arrival": 1, "stocks": 1, "settlement": 1, "epicbook": 1, "move_controls": 1, "rare_album": 1}.get(name)
     filename = f"lineage-{slot}.json"
     files = {p.name for p in folder.iterdir() if p.is_file()}
     expected = {"designs.json"} if name in ("curator", "editor") else set()
@@ -320,14 +322,14 @@ def check_save(name, folder):
             raise ValueError("Deleting a custom part left a stale entry")
     if slot:
         expected = {filename}
-        if name not in ("gamepad", "moonpool", "first_choices", "nursery", "move_controls"):
+        if name not in ("gamepad", "moonpool", "first_choices", "nursery", "move_controls", "rare_album"):
             expected.add(filename + ".backup")
     if files != expected:
         raise ValueError(f"Expected saves {sorted(expected)}, found {sorted(files)}")
     if slot:
         data = json.loads((folder / filename).read_text(encoding="utf-8"))
         progress = data["progress"]
-        if data["format"] != "bloomwild" or progress["stage"] != (5 if name=="homeward" else 4 if name in ("rematch", "first_choices") else 2 if name=="riverbank" else 3 if name in ("pilot", "move_controls") else 0 if name in ("gamepad", "hatch", "arrival", "stocks", "settlement") else 1 if name in ("moonpool", "sleep", "epicbook", "rest_stops") else 6):
+        if data["format"] != "bloomwild" or progress["stage"] != (5 if name=="homeward" else 4 if name in ("rematch", "first_choices") else 2 if name=="riverbank" else 3 if name in ("pilot", "move_controls") else 0 if name in ("gamepad", "hatch", "arrival", "stocks", "settlement", "rare_album") else 1 if name in ("moonpool", "sleep", "epicbook", "rest_stops") else 6):
             raise ValueError(f"Unexpected campaign progress in lineage {slot}")
         if name == "first_choices":
             if progress.get("blooms") != ["grove", "tide", "ember"] or progress.get("first_route") != "practice" or data["player"]["model"]["form"]["back"] != "plates":
@@ -349,6 +351,12 @@ def check_save(name, folder):
         if name == "move_controls":
             if data["player"]["model"].get("technique") != "spit" or data["player"]["dna"] != 470:
                 raise ValueError("Body move or price did not persist")
+            return
+        if name == "rare_album":
+            if set(progress.get("moments", {})) != {"moth", "roar", "wingmates", "breach"} or progress.get("studies"):
+                raise ValueError("The rare sightings were not saved apart from the field studies")
+            if abs(data["player"]["model"].get("markings", {}).get("sheen", 0) - .66) > .00001:
+                raise ValueError("The album coat did not persist")
             return
         if name in ("nursery", "recovery"):
             if progress["nursery"] != 2 or not progress["finished"]:

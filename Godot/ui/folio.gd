@@ -1133,7 +1133,8 @@ func guide_input(key:String):
         "herd_pin":
             var den=w.ranges.dens.get(ranch.C.den_id(ranch.current),{})
             if den:show_page("map",{"id":den.id,"title":den.title,"pos":den.pos,"type":"Nesting site","color":JADE,"icon":"nest"})
-        "study":journal.chosen=id
+        "study":journal.choose(id)
+        "album":journal.turn(id)
         "locate-study":show_page("map",Studies.Studies.target(w,journal.chosen))
         "study-camera":request.emit("photo",journal.chosen)
         "enlarge":journal.inspecting=not journal.inspecting

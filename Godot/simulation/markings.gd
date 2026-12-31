@@ -4,7 +4,7 @@ extends RefCounted
 # longitudinal stations follow the atlas so the field, a moving preview
 # and a portable mesh share the same design, whatever its proportions.
 const LIMITS={
-    "sheen":["Iridescence",.0,1.,.0,"Let scales, feathers and fine hairs shift color with the angle of the light."],
+    "sheen":["Iridescence",.0,1.,.0,"Let skin, fur and feathers shift color with the angle of view."],
     "glow":["Coldlight",.0,1.,.0,"Set the glow of the spots at night. The studio shows their full brightness."],
     "ink":["Pigment",.0,1.34,1.,"Fade the main pattern, its shadow and the small spots together."],
     "width":["Spread",.31,1.71,1.,"Widen each mark without changing the space between its repeats."],

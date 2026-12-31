@@ -262,7 +262,10 @@ func gather(center:Vector2):
     flowers.sort_custom(func(a,b):return a.order<b.order)
     for i in range(moths.size()-1,-1,-1):
         var m=moths[i]
-        if i>=capacity or not live.has(m.flower.key):
+        # A photographer can carry the garden's centre far from the light.
+        # The visitor in the frame stays until the simulation resumes.
+        if eye.photo and m==guest:continue
+        if moths.size()>capacity or not live.has(m.flower.key):
             occupied.erase(m.flower.key)
             moths.remove_at(i)
     # Keep one in every three feeding sites free. Otherwise a scattered

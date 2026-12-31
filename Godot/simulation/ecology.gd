@@ -306,7 +306,7 @@ func separate(a:Dictionary,other:Vector2,gap:float,dt:float):
         a.pos+=delta.normalized()*(1.-exp(-8.01*dt))*(gap-d)
         # A runner can push a free-roaming adult up against a trunk
         # even when the animal chose to stand its ground.
-        if (a.den or a.id in reactions.group) and not a.ally and a.role in ["wild","young"]:
+        if (a.den or a.get("id","") in reactions.group) and not a.ally and a.role in ["wild","young"]:
             a.pos=Wild.resolve(a.pos,.431*a.size,a.ground+.176)
 
 func walk(a:Dictionary,angle:float,speed:float,dt:float,turn:float=7.04):

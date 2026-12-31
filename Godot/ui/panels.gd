@@ -74,7 +74,7 @@ const GUIDES=[
         ["J","See species, nests and recent encounters. Select a discovery to track it."],
         ["L","Track a path or select a name in an earlier chapter to see your old design."],
         ["M","Choose map layers to find fossils, reefs, shell gardens, updrafts, giants and nests."],
-        ["P","Pause to take a photo. Earn DNA for wildlife studies in the field guide."],
+        ["P","Pause to take a photo. Studies earn DNA. Rare sightings unlock coats in Paint."],
         ["B or I","Check your food, DNA and fossils. Tab hides the interface."],
         ["U","Mute or unmute all audio."],
         ["Esc","Save, change settings, return to the nest or switch between three lineages."],

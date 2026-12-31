@@ -840,6 +840,7 @@ func begin_photo(requested=""):
     if page=="photo" or w.down or not w.duet.is_empty():return
     if view.cam.photo:return
     finder.requested=requested
+    panels.journal.sought=requested
     panels.journal.reviewing=""
     panels.journal.retake=false
     view.cam.photo_start()
@@ -914,12 +915,12 @@ func capture_photo():
     if status==OK:
         last_photo_path=path
         var subject=panels.journal.entry()
-        if subject and (not subject.id in Research.prints(w.p,subject.id) or panels.journal.retake):
+        if subject and (not subject.id in Research.ledger(w.p,subject.id) or panels.journal.retake):
             var dna=Research.file(w,subject,image,panels.journal.retake)
             if not unsafe_save:commit_save(false)
             panels.journal.retake=false
             panels.journal.reviewing=""
-            panels.journal.chosen=subject.id
+            panels.journal.choose(subject.id)
             panels.journal.set_frame(finder.scan(view,w))
             var msg=Research.card(subject.id).title
             if dna:msg+="    +%d DNA"%dna

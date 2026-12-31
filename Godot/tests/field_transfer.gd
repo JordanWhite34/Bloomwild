@@ -20,8 +20,15 @@ func compare(a,b,id:String):
     var p=a.body.mesh.surface_get_arrays(0)
     var q=b.body.mesh.surface_get_arrays(0)
     for idx in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_INDEX,Mesh.ARRAY_BONES,Mesh.ARRAY_WEIGHTS,
-            Mesh.ARRAY_COLOR,Mesh.ARRAY_CUSTOM0,Mesh.ARRAY_CUSTOM1,Mesh.ARRAY_NORMAL]:
+            Mesh.ARRAY_COLOR,Mesh.ARRAY_CUSTOM0,Mesh.ARRAY_CUSTOM1]:
         check(p[idx]==q[idx],id+" mesh channel "+str(idx))
+    # The baked founders come from another processor. Normalizing can
+    # round the last few bits of a normal differently.
+    var n0=p[Mesh.ARRAY_NORMAL]
+    var n1=q[Mesh.ARRAY_NORMAL]
+    var bend=.0 if n0.size()==n1.size() else INF
+    for i in mini(n0.size(),n1.size()):bend=maxf(bend,n0[i].distance_to(n1[i]))
+    check(bend<.00015,id+" normals "+str(bend))
     for j in 5:
         for actor in [a,b]:
             actor.phase=.417+TAU/5.*j

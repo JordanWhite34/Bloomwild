@@ -12,6 +12,10 @@ var subjects:Array=[]
 var best={}
 var requested=""
 var hidden_by=[]
+const MOTH_SPAN=.31
+const MOTH_REACH=.92
+const CLEAR_OF_SEA=1.3
+const BEHIND=-.17
 
 func clear_ray(to:Vector3,underwater=false,own=null)->bool:
     var delta=to-eye
@@ -107,6 +111,60 @@ func fish(shoals):
         subjects.append(row)
         offer("shoal",row)
 
+# A bird at the edge of the shot can count toward the other studies, but
+# company needs two separate animals, each large enough to recognize.
+func pair_up(a:Dictionary,b:Dictionary,id:String)->Dictionary:
+    var pair=a.duplicate()
+    pair.subject=id
+    pair.at=a.at.lerp(b.at,.5)
+    pair.uv=a.uv.lerp(b.uv,.5)
+    pair.size=maxf(maxf(a.size,b.size),.43*a.at.distance_to(b.at))
+    pair.ready=a.ready and b.ready
+    return pair
+
+func company(w,row:Dictionary,wing:Array):
+    if row and wing.size()<2 and w.sky.company.size()==2 and not w.sky.answering:wing.append(row)
+
+# Use the light chosen by the simulation. Relighting the photograph must
+# neither hide a visitor nor bring one to an unlit tail.
+func visitor(swarm):
+    if not swarm or not swarm.guest or not swarm.beacon:return
+    var moth=swarm.guest
+    var light:Vector3=swarm.beacon.focus
+    if not light.is_finite() or not swarm.beacon.invitation:return
+    var gap=moth.pos.distance_to(light)
+    if gap>swarm.beacon.radius+MOTH_REACH:return
+    var span=MOTH_SPAN*moth.size
+    var uv=screen(moth.pos)
+    var lamp=screen(light)
+    var scope=Rect2(.041,.05,.918,.9)
+    var height=projected(moth.pos,span)
+    if not scope.has_point(uv) or height<.012 or not clear_ray(moth.pos):return
+    var middle=moth.pos.lerp(light,.42)
+    var row={"subject":"moth","at":middle,"score":screen(middle).distance_to(Vector2(.5,.5))-.37*minf(height,.37),
+        "ready":height>.034 and height<.71 and scope.has_point(lamp) and clear_ray(light),"size":maxf(span,gap*.87),"uv":uv}
+    subjects.append(row)
+    offer("moth",row)
+
+func moments(view,w,wing:Array):
+    if wing.size()==2:
+        var pair=pair_up(wing[0],wing[1],"wingmates")
+        subjects.append(pair)
+        offer("wingmates",pair)
+    if "crossing" in view and view.crossing.beast and w.epic.present:
+        var giant=view.crossing.beast
+        var row=frame(giant,"roar")
+        # The jaw opens and closes inside this stage.
+        # From behind, its shoulders and scutes hide the head.
+        if row and w.epic.stage=="bellow" and giant.call_amt>.31:
+            var toward=Wild.pos(eye-row.at).normalized()
+            if toward.dot(Wild.dir(w.epic.yaw))>BEHIND:offer("roar",row)
+    if "deepbells" in view and view.deepbells and view.deepbells.visible and view.deepbells.actors:
+        var air=w.tidebells.breach
+        var row=frame(view.deepbells.actors[0],"breach")
+        if air.active and air.age>air.OUT and air.age<air.ENTRY and w.tidebells.adult.y>CLEAR_OF_SEA:offer("breach",row)
+    if "signs" in view and view.signs:visitor(view.signs.pollinators)
+
 func scan(view,w)->Array:
     subjects.clear()
     best.clear()
@@ -124,6 +182,10 @@ func scan(view,w)->Array:
     for a in actors.visible_animals:
         if a.mode!="dead":add_blocker(actors.models[a.id].beast)
     for b in actors.family:add_blocker(b)
+    if "crossing" in view and view.crossing.beast:add_blocker(view.crossing.beast)
+    if "deepbells" in view and view.deepbells and view.deepbells.visible:
+        for b in view.deepbells.actors:add_blocker(b)
+    var wing=[]
     if "skyflocks" in view:
         for rider in view.skyflocks.airborne:add_blocker(rider.beast)
         for rider in view.skyflocks.airborne:
@@ -131,6 +193,7 @@ func scan(view,w)->Array:
             if image:
                 offer("portrait",image)
                 if rider.kind=="zephyr":offer("flight",image)
+                if w.sky.company.any(func(a):return a.id==rider.id):company(w,image,wing)
     var playmates={}
     for a in actors.visible_animals:
         if a.mode=="dead":continue
@@ -152,10 +215,12 @@ func scan(view,w)->Array:
             else:playmates[a.den]=q
     for cub in actors.family:offer("home",frame(cub,"yearling"))
     fish(view.shoals)
+    moments(view,w,wing)
     for key in best:
         var q=best[key]
-        var scored=key in w.p.studies
-        q.priority=(0. if scored else -5.)+(-2. if key==requested else 0.)+q.score+(.81 if key=="portrait" else 0.)
+        var scored=key in Studies.ledger(w.p,key)
+        # A study opened from the field guide leads, even for a new print.
+        q.priority=(0. if scored else -5.)+(-9. if key==requested else 0.)+q.score+(.81 if key=="portrait" else 0.)
         choices.append(q)
     choices.sort_custom(func(a,b):return a.priority<b.priority)
     subjects.sort_custom(func(a,b):return a.score<b.score)
@@ -164,6 +229,12 @@ func scan(view,w)->Array:
 func focus(view,selected:Dictionary={}):
     if not subjects and not choices:return
     var row=selected
+    if not row and requested:
+        # Focus on the moment the player came for before it is ready.
+        for q in subjects:
+            if q.subject==requested:
+                row=q
+                break
     if not row:row=choices.front() if choices else subjects.front()
     var lens=view.cam
     var delta=eye-row.at

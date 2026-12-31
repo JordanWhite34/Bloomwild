@@ -229,6 +229,13 @@ func apply(daylight:float,cycle:int,t:float,place:String):
     env.tonemap_exposure=.884+.28*night+.068*clouds
     env.fog_light_energy=(.657-.188*night)*(1.-.128*rain)+.202*lightning
     env.fog_light_color=fog_color
+    var air=fog_color.srgb_to_linear()*env.fog_light_energy
+    sky_mat.set_shader_parameter("sea_air",Vector3(air.r,air.g,air.b))
+    # The engine's fog scatters each directional light around its axis.
+    for row in [["sun_air",sun],["fill_air",fill]]:
+        var tint=row[1].light_color.srgb_to_linear()*row[1].light_energy*PI*env.fog_sun_scatter
+        sky_mat.set_shader_parameter(row[0],Vector3(tint.r,tint.g,tint.b))
+    sky_mat.set_shader_parameter("fill_axis",fill.global_basis.z if fill.is_inside_tree() else fill.basis.z)
     env.volumetric_fog_density=(.0012+.0096*density)*(1.-night*.223)
     env.volumetric_fog_emission=Color("cad2dd").lerp(Color("827a9a"),dusk).lerp(Color("283c63"),night)
     env.volumetric_fog_emission_energy=.00069+.00043*dusk

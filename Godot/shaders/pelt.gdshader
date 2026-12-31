@@ -12,6 +12,7 @@ uniform int exposed_skin=0;
 #include "res://shaders/pull.gdshaderinc"
 #include "res://shaders/fibers.gdshaderinc"
 uniform float coldlight=0.;
+uniform float iridescence=0.;
 uniform float center_y;
 uniform vec4 coat_length;
 uniform float marking_scale = 1.;
@@ -47,6 +48,13 @@ instance uniform float juvenile=0.;
 varying vec3 pose_world;
 varying vec4 skin;
 varying vec4 coords;
+
+// Thin-film interference. The optical path shortens toward the edge of
+// the animal, so every hue slides toward the blue as the view turns.
+vec3 film_color(float path,float facing){
+    float inside=sqrt(1.-(1.-facing*facing)*.462);
+    return .5+.5*cos(6.2832*(path*inside*vec3(1.,1.196,1.427)+vec3(.0,.03,.08)));
+}
 
 float grain(vec2 p){
     vec2 u=fract(p);
@@ -860,6 +868,21 @@ void fragment(){
     c*=vec3(1.+warmth*1.416,1.+warmth*.59,1.-warmth*.788);
     vec3 color=pow(max(vec3(.015),c),vec3(2.12));
     float edge=pow(1.-clamp(dot(VIEW,n),0.,1.),3.45);
+    if(iridescence>.001 && !lens && (skin.w>.37 || remex)){
+        float facing=clamp(dot(VIEW,n),.0,1.);
+        // Barbs carry the strongest film. On fur only the oiled guard
+        // hairs catch it, and leather keeps a low bloom along the scutes.
+        bool feather=surface_type==3 || remex;
+        float gain=feather?1.:surface_type==2?.57:surface_type==1?.61:.87;
+        float path=1.61+.53*blotch+.19*crease+(feather?.33*coords.x:.21*coords.z);
+        vec3 tint=film_color(path,facing);
+        // Shift the hue of the pigment without lifting its value much.
+        float value=dot(color,vec3(.213,.715,.072));
+        vec3 shine=tint*(value*1.74+.031)+color*.18;
+        float cover=iridescence*gain*(.33+.52*pow(1.-facing,1.35))*(1.-.46*damp);
+        color=mix(color,shine,clamp(cover,.0,.82));
+        rough-=.147*iridescence*gain;
+    }
     color*=1.-(skin.w>.37?(surface_type==2?.269:surface_type==3?.212:.178)*damp:.155*wet);
     float cloud=outdoor>.001?bw_shade(noise_tile,pose_world)*outdoor:0.;
     occlusion*=1.-.852*body_contact;

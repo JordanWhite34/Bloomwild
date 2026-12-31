@@ -40,7 +40,7 @@ const MOMENTS={
 static func card(id:String)->Dictionary:
     return MOMENTS[id] if id in MOMENTS else GUIDE.get(id,{})
 
-static func prints(p:Dictionary,id:String)->Dictionary:
+static func ledger(p:Dictionary,id:String)->Dictionary:
     return p.moments if id in MOMENTS else p.studies
 
 static func finish(g:Dictionary,key:String):
@@ -229,7 +229,7 @@ static func file(w,q:Dictionary,image:Image,replace=false)->int:
     if q.is_empty() or not card(q.id):return 0
     var id=q.id
     var album=id in MOMENTS
-    var records=prints(w.p,id)
+    var records=ledger(w.p,id)
     var taken=id in records
     if taken and not replace:return 0
     var print_data=print_photo(image)

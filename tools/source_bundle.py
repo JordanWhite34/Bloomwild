@@ -11,7 +11,7 @@ PREFIX = "Bloomwild/"
 INCLUDE = (
     "README.md", "BUILD.md",
     "Blender/*.py", "Blender/*.blend",
-    "Audio/design.py", "Audio/resonance.py", "Audio/foley.py", "Audio/deepsound.py", "Audio/sessions/*.wav",
+    "Audio/design.py", "Audio/resonance.py", "Audio/foley.py", "Audio/deepsound.py", "Audio/highwood.py", "Audio/sessions/*.wav",
     "tools/source/**/*.ts", "tools/atlas.ts", "tools/generate.ts",
     "tools/package.json", "tools/package-lock.json",
     "tools/qa.py", "tools/check_bundle.py", "tools/source_bundle.py",

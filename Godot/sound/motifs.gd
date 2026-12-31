@@ -30,7 +30,7 @@ func attach(w):
     dens=w.p.visits.size() if w else 0
     stamps=w.p.events if w else 0
     practice=w.p.practiced.size() if w else 0
-    studies=w.p.studies.size() if w else 0
+    studies=w.p.studies.size()+w.p.moments.size() if w else 0
     gate_index=0
     recent=""
     last_signal=-9.
@@ -55,14 +55,14 @@ func tick(m):
     if p.travelTime>travelled:propose("travel",7,.665)
     if p.events>stamps:propose("clear",8,.689)
     if p.practiced.size()>practice:propose("learn",4,.437)
-    if p.studies.size()>studies:propose("marker",4,.517)
+    if p.studies.size()+p.moments.size()>studies:propose("marker",4,.517)
     if p.visits.size()>dens:propose("burrow",4,.563)
     rank=w.rank
     travelled=p.travelTime
     shelters=p.shelters.size()
     stamps=p.events
     practice=p.practiced.size()
-    studies=p.studies.size()
+    studies=p.studies.size()+p.moments.size()
     dens=p.visits.size()
     if not pending:return
     var x=pending

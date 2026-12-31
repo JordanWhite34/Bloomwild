@@ -39,6 +39,10 @@ python3 tools/qa.py --quick
 
 Run `python3 tools/qa.py` for the whole headless suite. The runner creates an isolated copy and test saves. Single tests can be selected by name, for example `python3 tools/qa.py --skip-import hatch studies paws fitted pack rares shape placed_eyes tracking pollinators` after import. These tests exercise logic. Check rendered frames separately with a GPU.
 
+`tests/rare_album.tscn` photographs the four rare sightings in a running world. It covers frames taken too early or too late, repeat shots, old saves, coat undo, controller focus and the separate eight-study reward. `tests/photophores.tscn` compares every fitted light with the glowing skin around it and follows one moth through a visit, a frozen photograph and each reason to leave. Run the album in a window with `godot --path Godot res://tests/rare_album.tscn -- --qa --manual` to save its frames under `playtest/captures`.
+
+Iridescence depends on the viewing angle, so it lives in `shaders/pelt.gdshader` and is skipped at zero. A GLB export keeps the base colors and cannot carry the shift.
+
 ## Rebuild the island and model libraries
 
 You can skip this section to modify gameplay, compose animals or work on materials. Regeneration overwrites sculpted files. Work in a copy. The intermediate geometry is written to `work/`. The Python landscape tools require NumPy, SciPy and zstandard. The optional processed texture scripts may also use Pillow. Allow several GB for the elevation arrays. Node 24 includes the Zstandard reader for the map.

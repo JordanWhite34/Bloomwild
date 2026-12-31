@@ -199,6 +199,7 @@ func paint_style():
     material.set_shader_parameter("mark_zones",Markings.regions(g))
     material.set_shader_parameter("mark_flecks",Markings.flecks(g))
     material.set_shader_parameter("coldlight",g.get("markings",{}).get("glow",.0))
+    material.set_shader_parameter("iridescence",g.get("markings",{}).get("sheen",.0))
     material.set_shader_parameter("eye_station",Vector3(r.eyes.z,r.eyes.y,r.size))
     material.set_shader_parameter("marking_scale",g.patternScale)
     material.set_shader_parameter("pattern",Wild.book.patterns.find(g.form.motif))

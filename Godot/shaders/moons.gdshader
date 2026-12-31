@@ -12,6 +12,10 @@ uniform float overcast=.0;
 uniform vec2 flow;
 uniform float flash=.0;
 uniform float azimuth=.0;
+uniform vec3 sea_air=vec3(.4,.45,.5);
+uniform vec3 sun_air;
+uniform vec3 fill_air;
+uniform vec3 fill_axis=vec3(.0,1.,.0);
 
 float noise2(vec2 p){
     vec2 a=fract(p);
@@ -132,8 +136,15 @@ void sky(){
                 c+=vec3(.62,.737,.979)*shape;
             }
         }
-    }else{
+    }else if(AT_CUBEMAP_PASS){
         c*=.32+.68*exp(2.*d.y);
+    }
+    // From the treetops the sea ends several degrees below the horizon.
+    // Match the fog on its rim and hide the clouds repeating down there.
+    // The radiance pass keeps its own darker ground.
+    if(!AT_CUBEMAP_PASS && d.y<.039){
+        vec3 air=sea_air+sun_air*pow(lit,8.)+fill_air*pow(max(.0,dot(d,fill_axis)),8.);
+        c=mix(air,c,smoothstep(-.031,.039,d.y));
     }
     COLOR=c;
 }
