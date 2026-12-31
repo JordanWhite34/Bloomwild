@@ -17,7 +17,8 @@ const SPIRES=["spire","basalt","needle","hoodoos","vents"]
 var vents=[]
 var climate:Climate
 var vistas=preload("res://world/vistas.gd").new()
-var woodline=preload("res://world/woodline.gd").new()
+const Woodline=preload("res://world/woodline.gd")
+var woodline:Woodline
 var materials={}
 var templates={}
 var groups={}
@@ -302,8 +303,9 @@ func setup(w:Sim,weather:Climate):
         var hull=template(k).get_aabb().merge(template(k+"_far").get_aabb())
         row.center=hull.get_center()
         row.radius=hull.size.length()*.501
-    woodline.setup(self)
+    woodline=Woodline.new()
     add_child(woodline)
+    woodline.setup(self)
     for kind in Wild.island.herbs.keys()+REGIONAL:
         var small=kind in SMALL
         var cap=380 if small else 211
