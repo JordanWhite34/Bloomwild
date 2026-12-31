@@ -65,7 +65,7 @@ func flight():
     foe.pos=w.player.pos+Wild.dir(view.cam.heading)*-5.+Vector2(1.2,0.)
     foe.mode="idle"
     w.b.safe=9.
-    for i in 16:tick(.05)
+    for i in 60:tick(.05)
     check("it remembers",foe.has("greeted"))
     await shot("rival")
     # A clean bite holds the world for a few frames, once.

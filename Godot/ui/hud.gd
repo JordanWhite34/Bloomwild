@@ -741,7 +741,13 @@ func world_labels(subtle=false,boss=false):
         q.y-=12
         var label_width=width(s,px)+30.
         var label_height=54. if row[2] or rare else 27.
-        if not free_label(q,label_width,label_height):
+        if foe:
+            # A close rival can tower over the frame. Keep its name below
+            # the compass, on its body, rather than losing it.
+            q.y=maxf(q.y,160.)
+            if q.x<label_width*.5+12. or q.x>dims.x-label_width*.5-12. or q.y>dims.y-150.:continue
+            landmarks.append(Rect2(q-Vector2(label_width,label_height)*.5,Vector2(label_width,label_height)))
+        elif not free_label(q,label_width,label_height):
             if not (row[2] or active_target and (scan or a.id==looking)):continue
             var open=false
             for step_y in [32.,65.,97.]:
