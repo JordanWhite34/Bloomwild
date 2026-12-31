@@ -109,6 +109,16 @@ python3 Blender/leaf_buffers.py
 
 Run `python3 Blender/leaf_buffers.py` after exporting a plant or rock library. It checks every vertex, normal, color, wind coordinate and triangle during conversion. The default build stores the resulting color and UV arrays in `BIO4` files so the game can read them directly. Godot and the Blender field study also accept unconverted `BIO3` exports.
 
+## The distant forest
+
+Tree meshes stop at `extent` in `Godot/world/foliage.gd`. `world/woodline.gd` plants one card for every tree at its own root, and `shaders/woodline.gdshader` hides those inside that distance. After changing a `_sky` tree mesh or its materials, photograph the six forms again. This step needs a renderer.
+
+```sh
+"$GODOT_BIN" --path Godot res://tests/bake_woodline.tscn -- --qa
+"$GODOT_BIN" --headless --path Godot --import
+python3 tools/qa.py --skip-import woodline
+```
+
 ## Rebake the population and rigged examples
 
 ```sh

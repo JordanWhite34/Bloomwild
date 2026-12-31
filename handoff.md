@@ -1,6 +1,6 @@
 # Bloomwild handoff
 
-**Status.** The wildlife album is finished and the full headless suite passes, 221 of 221 scenes. The project identifies itself as 1.10.0. No new release has been published. Open items below need an Apple Silicon Mac, a person at the controls, or a decision.
+**Status.** The wildlife album is finished and the full headless suite passes, 222 of 222 scenes. The project identifies itself as 1.10.0. No new release has been published. Open items below need an Apple Silicon Mac, a person at the controls, or a decision.
 
 ## Where to resume
 
@@ -30,8 +30,8 @@ Done. All four photographs, the two guide tabs, the coats and the tests work thr
 
 - [x] The sea ended in a hard edge below the horizon above about 190 m, with streaked clouds beneath it. The lower sky in `shaders/moons.gdshader` now matches the live fog. Checked with software rendering by day and night, clear and overcast, on several headings.
 - [x] Recheck the treetops crown and flight views. Earlier captures showed rectangular ocean gaps at altitude. The water shader and flight HUD changed after those captures. Verify the horizon from multiple headings and heights.
-- [ ] Check the interrupted distant forest work against the live foliage code. The proposed woodline test was absent at pause. Review tree scale, distant silhouettes, transitions and frame cost before integrating it.
-- [ ] Compare close and distant cliff shading, grass bending and recovery, and fur in motion. The chisel22C, swath22D and furrow25 studies were interrupted. Experimental snapshots can differ from the project. Avoid copying whole snapshots over newer code.
+- [x] The forest ended abruptly about 320 m away. `world/woodline.gd` now carries it to the haze with one card per tree, for under 1% more triangles in the views compared. Cards match the meshes in place, size and brightness at the handover. `tests/woodline.tscn` checks for gaps and doubles.
+- [x] Compare close and distant cliff shading, grass bending and recovery, and fur in motion. Shaded cliffs were almost black up close and now receive light from the ground. Grass parts and recovers over about six seconds and needed no change. Tufts on thinly furred legs had dark, square roots, fixed in `shaders/pelt.gdshader` without a rebake. All of this was judged from software rendering. Check exposure and frame cost on a Mac.
 - [ ] Play a fresh lineage through feeding, social and combat paths, purchasing and editing anatomy, nesting, inheritance, rogues, the Colossus, flight and swimming. Check pacing, instructions, controller navigation, save recovery, ambient transitions and encounter cues on real hardware. Visual quality and performance on Apple Silicon remain unverified.
 
 ## 3. Re-establish a clean test baseline

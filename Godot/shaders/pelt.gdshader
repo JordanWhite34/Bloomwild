@@ -269,6 +269,16 @@ void fragment(){
     bool tuft=surface_type==2 && skin.w>.5 && skin.w<7.5 && coords.w>.263;
     bool plume=surface_type==3 && skin.w>.5 && skin.w<7.5 && coords.w>.548;
     if(tuft || plume)highlight=0.;
+    if(tuft){
+        // Ribbons begin at full width with a shaded base. Under dense fur
+        // that gives depth. On a thinly furred haunch the same base shows
+        // as a dark square, so narrow each root and match it to the coat.
+        float along_hair=length(coords.yz)-1.;
+        float across_hair=abs(coords.w-.4)*9.62;
+        float opened=smoothstep(-.02,.27,along_hair);
+        if(across_hair>.12+.9*opened+.21*micro)discard;
+        c*=mix(leg_skin?1.44:1.17,1.,smoothstep(.0,.47,along_hair));
+    }
     bool is_bill=skin.w< -6.5 && skin.w> -7.5 && coords.z>3.5 && coords.w>1.6 && coords.w<3.31;
     bool is_pincer=skin.w< -6.5 && skin.w> -7.5 && coords.z>3.5 && coords.w>3.69;
     if(is_bill || is_pincer)highlight=.101;

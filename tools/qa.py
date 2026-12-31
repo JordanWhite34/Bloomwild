@@ -190,6 +190,7 @@ TESTS = {
     "broods": r"^Broods [1-9]\d* checks, 0 failures$",
     "pollinators": r"^Pollinators [1-9]\d* checks, 0 failures$",
     "photophores": r"^Photophores [1-9]\d* checks, 0 failures$",
+    "woodline": r"^Woodline [1-9]\d* trees [1-9]\d* batches [1-9]\d* checks, 0 failures$",
     "attention": r"^Attention [1-9]\d* checks, 0 failures$",
     "prowl": r"^Prowl [1-9]\d* checks, 0 failures$",
     "coldlight": r"^Coldlight [1-9]\d* checks, 0 failures$",

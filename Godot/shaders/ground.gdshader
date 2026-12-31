@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode diffuse_burley,specular_schlick_ggx;
+global uniform vec4 bw_climate;
 #include "res://shaders/canopy.gdshaderinc"
 #include "res://shaders/impression.gdshaderinc"
 #include "res://shaders/relief.gdshaderinc"
@@ -364,4 +365,9 @@ void fragment(){
     SPECULAR=.223+.124*beach*(1.-silt)+.079*wetbank+.137*water_film+.084*seep;
     AO=clamp((.941-.127*wild*detail)*(.37+.63*arm.r),.26,1.)*(1.-.365*cloud)*(1.-.318*(1.-sky_open)*horizon);
     AO_LIGHT_AFFECT=.186+.724*cloud;
+    // Sunlit ground lights the foot of a steep face. The constant ambient
+    // term has no such bounce and left shaded cliffs almost black.
+    float wall=rock*smoothstep(.16,.58,slope)*smoothstep(-.4,1.2,p.y);
+    vec3 daylight=mix(vec3(.62,.56,.47),vec3(.56,.41,.34),bw_climate.y);
+    EMISSION=ALBEDO*daylight*wall*AO*(1.-.93*bw_climate.x)*(1.-.34*bw_climate.z);
 }
