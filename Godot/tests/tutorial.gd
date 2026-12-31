@@ -82,4 +82,5 @@ func flight():
     check("replay from help",page=="intro" and w.p.lesson==0)
     hit_key(panels,"tutorial_skip")
     check("skip from the introduction",not page and w.p.lesson==-1)
+    check("choices are saved",commit_save(false))
     await shutdown_test()

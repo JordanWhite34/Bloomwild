@@ -316,7 +316,7 @@ def run(command, env, cwd, name, args, success, verbose):
 
 
 def check_save(name, folder):
-    slot = {"campaign": 2, "gamepad": 1, "moonpool": 1, "riverbank": 1, "first_choices": 1, "sleep": 1, "rest_stops": 1, "pilot": 1, "homeward": 1, "rematch": 1, "recovery": 1, "nursery": 1, "hatch": 1, "arrival": 1, "stocks": 1, "settlement": 1, "epicbook": 1, "move_controls": 1, "rare_album": 1}.get(name)
+    slot = {"campaign": 2, "gamepad": 1, "moonpool": 1, "riverbank": 1, "first_choices": 1, "sleep": 1, "rest_stops": 1, "pilot": 1, "homeward": 1, "rematch": 1, "recovery": 1, "nursery": 1, "hatch": 1, "arrival": 1, "stocks": 1, "settlement": 1, "epicbook": 1, "move_controls": 1, "rare_album": 1, "tutorial": 1}.get(name)
     filename = f"lineage-{slot}.json"
     files = {p.name for p in folder.iterdir() if p.is_file()}
     expected = {"designs.json"} if name in ("curator", "editor") else set()
@@ -333,7 +333,7 @@ def check_save(name, folder):
     if slot:
         data = json.loads((folder / filename).read_text(encoding="utf-8"))
         progress = data["progress"]
-        if data["format"] != "bloomwild" or progress["stage"] != (5 if name=="homeward" else 4 if name in ("rematch", "first_choices") else 2 if name=="riverbank" else 3 if name in ("pilot", "move_controls") else 0 if name in ("gamepad", "hatch", "arrival", "stocks", "settlement", "rare_album") else 1 if name in ("moonpool", "sleep", "epicbook", "rest_stops") else 6):
+        if data["format"] != "bloomwild" or progress["stage"] != (5 if name=="homeward" else 4 if name in ("rematch", "first_choices") else 2 if name=="riverbank" else 3 if name in ("pilot", "move_controls") else 0 if name in ("gamepad", "hatch", "arrival", "stocks", "settlement", "rare_album") else 1 if name in ("moonpool", "sleep", "epicbook", "rest_stops", "tutorial") else 6):
             raise ValueError(f"Unexpected campaign progress in lineage {slot}")
         if name == "first_choices":
             if progress.get("blooms") != ["grove", "tide", "ember"] or progress.get("first_route") != "practice" or data["player"]["model"]["form"]["back"] != "plates":
@@ -352,8 +352,12 @@ def check_save(name, folder):
         if name in ("sleep", "rest_stops"):
             if progress.get("shelters") != ["den0"] or progress.get("travelTime", 0) <= 0:
                 raise ValueError("Lost shelter or travel history")
+        if name == "tutorial":
+            if progress.get("lesson") != -1 or progress.get("skills") != ["hide"]:
+                raise ValueError("The tutorial or first skill did not persist")
+            return
         if name == "move_controls":
-            if data["player"]["model"].get("technique") != "spit" or data["player"]["dna"] != 470:
+            if data["player"]["model"].get("technique") != "spit" or data["player"]["dna"] != 808:
                 raise ValueError("Body move or price did not persist")
             return
         if name == "rare_album":
